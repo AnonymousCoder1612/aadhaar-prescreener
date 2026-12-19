@@ -1,9 +1,6 @@
-@"
-fastapi
+﻿fastapi
 uvicorn
 python-dotenv
 pydantic
 python-multipart
 google-genai
-"@ | Set-Content -Path requirements.txt -Encoding utf8
-

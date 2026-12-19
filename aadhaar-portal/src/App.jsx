@@ -1,4 +1,3 @@
-import { UI_TEXT } from "./i18n";
 import React, { useState } from "react";
 import {
   ShieldCheck,
@@ -55,11 +54,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 import {
-  TRANSLATIONS,
   SCHEME_COUNTS,
   SERVICE_CATEGORIES,
   AADHAAR_MAIN_OPTIONS,
 } from "./data";
+import { UI_TEXT } from "./i18n";
 import SchemesView from "./SchemesView";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
@@ -128,24 +127,6 @@ const SERVICE_ICONS = {
   postinfo: { icon: Mail, bg: "bg-red-100 text-red-700" },
 };
 
-const UPDATE_OPTIONS_ENHANCED = [
-  {
-    id: "address",
-    label: "Update Address",
-    desc: "AI pre-screening against 10th certificate & 8 UIDAI rules before official submission.",
-    active: true,
-    tag: "Live AI Pre-Screener",
-    tagStyle: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  },
-  { id: "biometrics", label: "Update Biometrics", desc: "Fingerprint, iris, and photograph update.", active: false, tag: "At an Aadhaar centre", tagStyle: "bg-slate-100 text-slate-600 border-slate-200" },
-  { id: "dob", label: "Update DOB", desc: "Requires valid Proof of Date of Birth.", active: false, tag: "Document check", tagStyle: "bg-amber-50 text-amber-700 border-amber-200" },
-  { id: "documents", label: "Update Documents", desc: "Keep PoI and PoA records current.", active: false, tag: "Document check", tagStyle: "bg-amber-50 text-amber-700 border-amber-200" },
-  { id: "email", label: "Update Email", desc: "Link or verify email address via OTP.", active: false, tag: "Step-by-step guide", tagStyle: "bg-sky-50 text-sky-700 border-sky-200" },
-  { id: "mobile", label: "Update Mobile Number", desc: "Requires biometric authentication in person.", active: false, tag: "At an Aadhaar centre", tagStyle: "bg-slate-100 text-slate-600 border-slate-200" },
-  { id: "name", label: "Update Name", desc: "Requires matching Proof of Identity.", active: false, tag: "Document check", tagStyle: "bg-amber-50 text-amber-700 border-amber-200" },
-  { id: "death", label: "Report Death for Deactivation", desc: "Request deactivation using death certificate.", active: false, tag: "Step-by-step guide", tagStyle: "bg-sky-50 text-sky-700 border-sky-200" },
-];
-
 function ScoreRing({ score, passed }) {
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
@@ -182,6 +163,10 @@ export default function App() {
   const [lang, setLang] = useState("en");
   const [searchQuery, setSearchQuery] = useState("");
 
+  // Address mode selector ("choice" -> 4-step wizard)
+  const [addressMode, setAddressMode] = useState("choice");
+  const [poaDoc, setPoaDoc] = useState("passport");
+
   // 4-step wizard state
   const [step, setStep] = useState(1);
   const [tenthFile, setTenthFile] = useState(null);
@@ -193,10 +178,29 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  const t = UI_TEXT[lang];
+  const t = UI_TEXT[lang] || UI_TEXT.en;
 
+  const updateOptions = [
+    {
+      id: "address",
+      label: t.updateAddress,
+      desc: t.updateAddressDesc,
+      active: true,
+      tag: t.liveAiPreScreener,
+      tagStyle: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    },
+    { id: "biometrics", label: t.updateBiometrics, desc: t.biometricsDesc, active: false, tag: t.atCentre, tagStyle: "bg-slate-100 text-slate-600 border-slate-200" },
+    { id: "dob", label: t.updateDob, desc: t.dobDesc, active: false, tag: t.docCheck, tagStyle: "bg-amber-50 text-amber-700 border-amber-200" },
+    { id: "documents", label: t.updateDocuments, desc: t.documentsDesc, active: false, tag: t.docCheck, tagStyle: "bg-amber-50 text-amber-700 border-amber-200" },
+    { id: "email", label: t.updateEmail, desc: t.emailDesc, active: false, tag: t.stepGuide, tagStyle: "bg-sky-50 text-sky-700 border-sky-200" },
+    { id: "mobile", label: t.updateMobile, desc: t.mobileDesc, active: false, tag: t.atCentre, tagStyle: "bg-slate-100 text-slate-600 border-slate-200" },
+    { id: "name", label: t.updateName, desc: t.nameDesc, active: false, tag: t.docCheck, tagStyle: "bg-amber-50 text-amber-700 border-amber-200" },
+    { id: "death", label: t.reportDeath, desc: t.deathDesc, active: false, tag: t.stepGuide, tagStyle: "bg-sky-50 text-sky-700 border-sky-200" },
+  ];
 
   const resetWizard = () => {
+    setAddressMode("choice");
+    setPoaDoc("passport");
     setStep(1);
     setTenthFile(null);
     setTenthPreview(null);
@@ -216,11 +220,11 @@ export default function App() {
       fd.append("file", tenthFile);
       const res = await fetch(`${API_BASE}/verify-10th`, { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `Server error (${res.status})`);
+      if (!res.ok) throw new Error(data.detail || t.errTenth);
       setTenthName(data.student_full_name);
       setStep(3);
     } catch (err) {
-      setError(err.message || "Could not verify 10th certificate.");
+      setError(err.message || t.errTenth);
     } finally {
       setLoading(false);
     }
@@ -233,14 +237,15 @@ export default function App() {
     try {
       const fd = new FormData();
       fd.append("tenth_name", tenthName);
+      fd.append("poa_document", t.poaOptions?.[poaDoc] || poaDoc);
       fd.append("file", formFile);
       const res = await fetch(`${API_BASE}/verify-application`, { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `Server error (${res.status})`);
+      if (!res.ok) throw new Error(data.detail || t.errForm);
       setResult(data);
       setStep(4);
     } catch (err) {
-      setError(err.message || "Could not verify application form.");
+      setError(err.message || t.errForm);
     } finally {
       setLoading(false);
     }
@@ -248,56 +253,51 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f6fb] text-slate-900">
-      {/* Modern Glass Header */}
+      {/* Top Prototype Notice Strip */}
+      <div className="bg-amber-50 border-b border-amber-200/80 text-amber-950 text-[11px] py-1.5 px-4 text-center font-medium">
+        {t.topDisclaimer}
+      </div>
+
+      {/* Header */}
       <header className="bg-indigo-950/95 backdrop-blur-md text-white border-b border-white/10 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <button
-  onClick={() => setView("home")}
-  className="flex items-center gap-3 text-left group"
->
-  {/* Crisp Tricolour + Ashoka Chakra SVG Crest */}
-  <div className="relative w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shadow-inner group-hover:bg-white/15 transition">
-    <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
-      {/* Saffron top arc */}
-      <path d="M5 10.5C8.2 5.6 12.8 3 18 3s9.8 2.6 13 7.5" fill="none" stroke="#FF9933" strokeWidth="3.2" strokeLinecap="round" />
-      {/* Green bottom arc */}
-      <path d="M5 25.5C8.2 30.4 12.8 33 18 33s9.8-2.6 13-7.5" fill="none" stroke="#138808" strokeWidth="3.2" strokeLinecap="round" />
-      {/* Inner Ashoka-style wheel */}
-      <circle cx="18" cy="18" r="6.8" fill="none" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.95" />
-      <circle cx="18" cy="18" r="1.6" fill="#FFFFFF" />
-      {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
-        <line
-          key={deg}
-          x1="18"
-          y1="11.2"
-          x2="18"
-          y2="16.4"
-          stroke="#FFFFFF"
-          strokeWidth="0.9"
-          strokeLinecap="round"
-          transform={`rotate(${deg} 18 18)`}
-        />
-      ))}
-    </svg>
-  </div>
-
-  <div className="h-7 w-px bg-white/15 hidden sm:block" />
-
-  <div className="leading-none">
-    <div className="flex items-center gap-1.5">
-      <span className="font-extrabold text-[15px] tracking-tight text-white">
-        National Citizen Portal
-      </span>
-      <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-widest text-amber-300 bg-amber-400/10 border border-amber-300/25 px-1.5 py-0.5 rounded">
-        IN
-      </span>
-    </div>
-    <div className="text-[11px] font-medium text-indigo-200/80 tracking-wide mt-1">
-      AI Document Pre-Screening Hub
-    </div>
-  </div>
-</button>
-
+          <button onClick={() => setView("home")} className="flex items-center gap-3 text-left group">
+            <div className="relative w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shadow-inner group-hover:bg-white/15 transition">
+              <svg viewBox="0 0 36 36" className="w-7 h-7" aria-hidden="true">
+                <path d="M5 10.5C8.2 5.6 12.8 3 18 3s9.8 2.6 13 7.5" fill="none" stroke="#FF9933" strokeWidth="3.2" strokeLinecap="round" />
+                <path d="M5 25.5C8.2 30.4 12.8 33 18 33s9.8-2.6 13-7.5" fill="none" stroke="#138808" strokeWidth="3.2" strokeLinecap="round" />
+                <circle cx="18" cy="18" r="6.8" fill="none" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.95" />
+                <circle cx="18" cy="18" r="1.6" fill="#FFFFFF" />
+                {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+                  <line
+                    key={deg}
+                    x1="18"
+                    y1="11.2"
+                    x2="18"
+                    y2="16.4"
+                    stroke="#FFFFFF"
+                    strokeWidth="0.9"
+                    strokeLinecap="round"
+                    transform={`rotate(${deg} 18 18)`}
+                  />
+                ))}
+              </svg>
+            </div>
+            <div className="h-7 w-px bg-white/15 hidden sm:block" />
+            <div className="leading-none">
+              <div className="flex items-center gap-1.5">
+                <span className="font-extrabold text-[15px] tracking-tight text-white">
+                  {t.brandTitle}
+                </span>
+                <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-widest text-amber-300 bg-amber-400/10 border border-amber-300/25 px-1.5 py-0.5 rounded">
+                  IN
+                </span>
+              </div>
+              <div className="text-[11px] font-medium text-indigo-200/80 tracking-wide mt-1">
+                {t.brandSubtitle}
+              </div>
+            </div>
+          </button>
 
           <nav className="hidden md:flex items-center gap-1 bg-white/5 border border-white/10 p-1 rounded-xl text-sm">
             {[
@@ -313,9 +313,7 @@ export default function App() {
                 key={item.id}
                 onClick={() => setView(item.id)}
                 className={`px-4 py-1.5 rounded-lg font-medium transition ${
-                  item.active
-                    ? "bg-white text-indigo-950 shadow-sm"
-                    : "text-indigo-100 hover:bg-white/10"
+                  item.active ? "bg-white text-indigo-950 shadow-sm" : "text-indigo-100 hover:bg-white/10"
                 }`}
               >
                 {item.label}
@@ -326,7 +324,7 @@ export default function App() {
           <div className="flex items-center gap-3">
             <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-1 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              AI Engine Ready
+              {t.aiReady}
             </span>
             <div className="flex items-center gap-1.5 bg-white/10 hover:bg-white/15 px-2.5 py-1.5 rounded-lg border border-white/15 transition">
               <Globe className="w-3.5 h-3.5 text-amber-300" />
@@ -345,20 +343,18 @@ export default function App() {
       </header>
 
       <main className="flex-1">
-        {/* VIEW 1: LANDING PAGE */}
+        {/* VIEW 1: LANDING */}
         {view === "home" && (
           <div>
-            {/* Clean India Gate Sunset Hero (No Grid Overlay) */}
             <section
               className="relative bg-cover bg-center bg-no-repeat text-white pt-20 pb-28 px-4 overflow-hidden"
               style={{ backgroundImage: "url('/hero-bg.jpg')" }}
             >
               <div className="absolute inset-0 bg-gradient-to-b from-indigo-950/70 via-indigo-950/45 to-slate-950/80" />
-
               <div className="relative z-10 max-w-4xl mx-auto text-center">
                 <span className="animate-reveal inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase bg-white/10 backdrop-blur-md border border-white/20 text-amber-200 px-3.5 py-1 rounded-full mb-5">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Verify Before You Submit • Zero Rejected Applications
+                  {t.heroBadge}
                 </span>
                 <h1 className="animate-reveal delay-1 text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] drop-shadow-lg">
                   {t.heroTitle}
@@ -375,7 +371,7 @@ export default function App() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Aadhaar update, schemes, services..."
+                    placeholder={t.searchPlaceholder}
                     className="flex-1 px-3 py-2.5 text-sm text-slate-800 outline-none"
                   />
                   <button
@@ -384,16 +380,14 @@ export default function App() {
                     }
                     className="bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition"
                   >
-                    Explore
+                    {t.explore}
                   </button>
                 </div>
               </div>
             </section>
 
-            {/* Primary Entry Cards with Custom Artwork Backgrounds */}
             <section className="max-w-5xl mx-auto px-4 -mt-14 relative z-20">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Government Schemes Card */}
                 <button
                   onClick={() => setView("schemes")}
                   className="animate-reveal delay-2 civic-card group relative overflow-hidden bg-white rounded-2xl p-7 shadow-xl shadow-slate-900/5 border border-slate-200/80 hover:border-emerald-500 text-left min-h-[210px] flex flex-col justify-between"
@@ -403,30 +397,27 @@ export default function App() {
                     style={{ backgroundImage: "url('/schemes-bg.png')" }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/10" />
-
                   <div className="relative z-10 max-w-[68%]">
                     <div className="flex items-center gap-2.5 mb-4">
                       <div className="w-11 h-11 rounded-2xl bg-emerald-50/90 text-emerald-700 flex items-center justify-center border border-emerald-100 shadow-xs">
                         <FileText className="w-5 h-5" />
                       </div>
                       <span className="text-xs font-semibold bg-emerald-50/95 text-emerald-800 border border-emerald-200/70 px-2.5 py-1 rounded-full">
-                        {SCHEME_COUNTS.total.toLocaleString()} Schemes
+                        {t.schemesCount(SCHEME_COUNTS.total.toLocaleString())}
                       </span>
                     </div>
                     <h3 className="text-2xl font-bold text-slate-900 group-hover:text-emerald-800 transition">
                       {t.govSchemes}
                     </h3>
                     <p className="text-sm text-slate-700 mt-1.5 leading-relaxed">
-                      Browse <strong>{SCHEME_COUNTS.stateUt.toLocaleString()}</strong> State/UT and <strong>{SCHEME_COUNTS.central}</strong> Central schemes with eligibility & FAQs.
+                      {t.schemesCardDesc(SCHEME_COUNTS.stateUt.toLocaleString(), SCHEME_COUNTS.central)}
                     </p>
                   </div>
-
                   <div className="relative z-10 mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
-                    Browse Schemes <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+                    {t.browseSchemes} <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition" />
                   </div>
                 </button>
 
-                {/* Online Services Card */}
                 <button
                   onClick={() => setView("services")}
                   className="animate-reveal delay-3 civic-card group relative overflow-hidden bg-white rounded-2xl p-7 shadow-xl shadow-slate-900/5 border border-slate-200/80 hover:border-indigo-500 text-left min-h-[210px] flex flex-col justify-between"
@@ -436,61 +427,39 @@ export default function App() {
                     style={{ backgroundImage: "url('/services-bg.png')" }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/10" />
-
                   <div className="relative z-10 max-w-[68%]">
                     <div className="flex items-center gap-2.5 mb-4">
                       <div className="w-11 h-11 rounded-2xl bg-indigo-50/90 text-indigo-700 flex items-center justify-center border border-indigo-100 shadow-xs">
                         <ShieldCheck className="w-5 h-5" />
                       </div>
                       <span className="text-xs font-semibold bg-indigo-50/95 text-indigo-700 border border-indigo-200/70 px-2.5 py-1 rounded-full">
-                        Live AI Verification
+                        {t.liveAiVerification}
                       </span>
                     </div>
                     <h3 className="text-2xl font-bold text-slate-900 group-hover:text-indigo-800 transition">
                       {t.onlineServices}
                     </h3>
                     <p className="text-sm text-slate-700 mt-1.5 leading-relaxed">
-                      Explore <strong>15</strong> service categories and launch the <strong>Aadhaar Address Update</strong> AI Pre-Screener.
+                      {t.servicesCardDesc}
                     </p>
                   </div>
-
                   <div className="relative z-10 mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700">
-                    Open Services <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+                    {t.openServices} <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition" />
                   </div>
                 </button>
               </div>
             </section>
 
-            {/* How Pre-Screening Works Strip */}
             <section className="max-w-5xl mx-auto px-4 py-16">
               <div className="text-center mb-10 animate-reveal">
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-                  How In-Portal Pre-Screening Works
-                </h2>
-                <p className="text-sm text-slate-500 mt-1">
-                  We audit your documents here first — you are only forwarded to the official portal once verified.
-                </p>
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">{t.howTitle}</h2>
+                <p className="text-sm text-slate-500 mt-1">{t.howSubtitle}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {[
-                  {
-                    icon: FileCheck2,
-                    color: "bg-indigo-100 text-indigo-700",
-                    title: "1. Master Name Anchor",
-                    desc: "Upload your 10th class certificate so AI extracts the exact printed name, spacing, and word order.",
-                  },
-                  {
-                    icon: ScanLine,
-                    color: "bg-amber-100 text-amber-700",
-                    title: "2. 9-Point UIDAI Audit",
-                    desc: "Your application form is checked for block letters, damage, watermarks, cross-sign alignment, stamps, checkboxes, and validity.",
-                  },
-                  {
-                    icon: ShieldCheck,
-                    color: "bg-emerald-100 text-emerald-700",
-                    title: "3. Gated Official Handoff",
-                    desc: "Failed forms stay here with exact rejection remarks. Only verified, compliant forms unlock the official myAadhaar link.",
-                  },
+                  { icon: FileCheck2, color: "bg-indigo-100 text-indigo-700", title: t.how1Title, desc: t.how1Desc },
+                  { icon: ScanLine, color: "bg-amber-100 text-amber-700", title: t.how2Title, desc: t.how2Desc },
+                  { icon: ShieldCheck, color: "bg-emerald-100 text-emerald-700", title: t.how3Title, desc: t.how3Desc },
                 ].map((card, i) => {
                   const Icon = card.icon;
                   return (
@@ -508,70 +477,66 @@ export default function App() {
           </div>
         )}
 
-        {/* VIEW 2: GOVERNMENT SCHEMES */}
-        {view === "schemes" && <SchemesView onBackHome={() => setView("home")} />}
+        {/* VIEW 2: SCHEMES */}
+        {view === "schemes" && <SchemesView onBackHome={() => setView("home")} lang={lang} />}
 
-        {/* VIEW 3: ALL 15 SERVICE CATEGORIES */}
+        {/* VIEW 3: SERVICES */}
         {view === "services" && (
           <section className="max-w-7xl mx-auto px-4 py-10 animate-reveal">
             <button onClick={() => setView("home")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 mb-3">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+              <ArrowLeft className="w-3.5 h-3.5" /> {t.backHome}
             </button>
             <div className="mb-8">
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-                {t.onlineServices}
-              </h1>
-              <p className="text-sm text-slate-500 mt-1">
-                Select <strong>Aadhaar (myAadhaar)</strong> under Identity & Aadhaar to start AI pre-screening.
-              </p>
+              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">{t.onlineServices}</h1>
+              <p className="text-sm text-slate-500 mt-1">{t.servicesSubtitle}</p>
             </div>
-
             <div className="space-y-6">
-              {SERVICE_CATEGORIES.map((cat) => (
-                <div key={cat.id} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                    <h2 className="font-bold text-base text-slate-900">{cat.name}</h2>
-                    <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">
-                      {cat.services.length} services
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    {cat.services.map((svc) => {
-                      const entry = SERVICE_ICONS[svc.id] || {
-                        icon: ShieldCheck,
-                        bg: "bg-slate-100 text-slate-600",
-                      };
-                      const IconComp = entry.icon;
-                      return (
-                        <div
-                          key={svc.id}
-                          onClick={() => svc.active && setView("myaadhaar")}
-                          className={`rounded-xl p-3.5 border flex items-center gap-3 ${
-                            svc.active
-                              ? "civic-card bg-indigo-50/70 border-indigo-500 ring-2 ring-indigo-500/15 shadow-sm cursor-pointer hover:shadow-md"
-                              : "bg-slate-50/60 border-slate-200/80 opacity-85 cursor-not-allowed"
-                          }`}
-                        >
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${entry.bg}`}>
-                            <IconComp className="w-5 h-5" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-1">
-                              <h3 className="font-semibold text-xs text-slate-900 truncate">{svc.name}</h3>
-                              {svc.active && (
-                                <span className="text-[9px] font-bold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full shrink-0">
-                                  LIVE
-                                </span>
-                              )}
+              {SERVICE_CATEGORIES.map((cat) => {
+                const catLabel = t.categoryNames?.[cat.id] || cat.name;
+                return (
+                  <div key={cat.id} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
+                    <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                      <h2 className="font-bold text-base text-slate-900">{catLabel}</h2>
+                      <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">
+                        {t.servicesCount(cat.services.length)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                      {cat.services.map((svc) => {
+                        const entry = SERVICE_ICONS[svc.id] || { icon: ShieldCheck, bg: "bg-slate-100 text-slate-600" };
+                        const IconComp = entry.icon;
+                        const svcName = t.serviceNames?.[svc.id] || svc.name;
+                        return (
+                          <div
+                            key={svc.id}
+                            onClick={() => svc.active && setView("myaadhaar")}
+                            className={`rounded-xl p-3.5 border flex items-center gap-3 ${
+                              svc.active
+                                ? "civic-card bg-indigo-50/70 border-indigo-500 ring-2 ring-indigo-500/15 shadow-sm cursor-pointer hover:shadow-md"
+                                : "bg-slate-50/60 border-slate-200/80 opacity-85 cursor-not-allowed"
+                            }`}
+                          >
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${entry.bg}`}>
+                              <IconComp className="w-5 h-5" />
                             </div>
-                            <p className="text-[11px] text-slate-500 truncate mt-0.5">{svc.dept}</p>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1">
+                                <h3 className="font-semibold text-xs text-slate-900 truncate">{svcName}</h3>
+                                {svc.active && (
+                                  <span className="text-[9px] font-bold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full shrink-0">
+                                    {t.liveBadge}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-slate-500 truncate mt-0.5">{svc.dept}</p>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -580,23 +545,18 @@ export default function App() {
         {view === "myaadhaar" && (
           <section className="max-w-5xl mx-auto px-4 py-10 animate-reveal">
             <button onClick={() => setView("services")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 mb-4">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Services
+              <ArrowLeft className="w-3.5 h-3.5" /> {t.backServices}
             </button>
             <div className="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-3xl p-8 mb-8 flex items-center justify-between shadow-lg">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                  Mera Aadhaar, Meri Pehchaan
-                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">{t.myAadhaarTag}</span>
                 <h1 className="text-3xl font-extrabold mt-1">{t.myAadhaarTitle}</h1>
-                <p className="text-sm text-indigo-200 mt-1.5">
-                  Pre-screen documents locally before submitting on the official UIDAI portal.
-                </p>
+                <p className="text-sm text-indigo-200 mt-1.5">{t.myAadhaarSubtitle}</p>
               </div>
               <div className="hidden sm:flex w-16 h-16 rounded-2xl bg-white/10 border border-white/15 items-center justify-center">
                 <Fingerprint className="w-8 h-8 text-amber-300" />
               </div>
             </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {AADHAAR_MAIN_OPTIONS.map((opt) =>
                 opt.active ? (
@@ -608,12 +568,10 @@ export default function App() {
                     <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-4">
                       <Sparkles className="w-5 h-5" />
                     </div>
-                    <h3 className="font-bold text-lg text-slate-900">{opt.label}</h3>
-                    <p className="text-xs text-slate-600 mt-1">
-                      Includes Address Update AI Pre-Screener and 7 other update options.
-                    </p>
+                    <h3 className="font-bold text-lg text-slate-900">{t.updateServices}</h3>
+                    <p className="text-xs text-slate-600 mt-1">{t.updateServicesCardDesc}</p>
                     <span className="inline-flex items-center gap-1 mt-4 text-xs font-bold text-indigo-700">
-                      Open Update Services <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
+                      {t.openUpdateServices} <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
                     </span>
                   </button>
                 ) : (
@@ -623,7 +581,7 @@ export default function App() {
                     </div>
                     <h3 className="font-semibold text-slate-700">{opt.label}</h3>
                     <span className="inline-block mt-4 text-[11px] bg-slate-100 text-slate-500 px-2.5 py-0.5 rounded-full">
-                      Display only
+                      {t.displayOnly}
                     </span>
                   </div>
                 )
@@ -636,15 +594,12 @@ export default function App() {
         {view === "update_services" && (
           <section className="max-w-5xl mx-auto px-4 py-10 animate-reveal">
             <button onClick={() => setView("myaadhaar")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 mb-3">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to myAadhaar
+              <ArrowLeft className="w-3.5 h-3.5" /> {t.backMyAadhaar}
             </button>
             <h1 className="text-3xl font-extrabold text-slate-900">{t.updateServices}</h1>
-            <p className="text-sm text-slate-500 mt-1 mb-7">
-              Select <strong>Update Address</strong> to run the 4-step document verification workflow.
-            </p>
-
+            <p className="text-sm text-slate-500 mt-1 mb-7">{t.updateServicesSubtitle}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {UPDATE_OPTIONS_ENHANCED.map((opt) =>
+              {updateOptions.map((opt) =>
                 opt.active ? (
                   <button
                     key={opt.id}
@@ -681,385 +636,399 @@ export default function App() {
           </section>
         )}
 
-        {/* VIEW 6: UPDATE ADDRESS — 4-STEP AI PRE-SCREENER */}
+        {/* VIEW 6: UPDATE ADDRESS */}
         {view === "address" && (
           <section className="max-w-6xl mx-auto px-4 py-10 animate-reveal">
             <button onClick={() => setView("update_services")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 mb-3">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Update Services
+              <ArrowLeft className="w-3.5 h-3.5" /> {t.backUpdateServices}
             </button>
 
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
                 <h1 className="text-3xl font-extrabold text-slate-900">{t.updateAddress}</h1>
-                <p className="text-sm text-slate-500 mt-1">
-                  In-portal AI audit — official link unlocks only after a verified PASS.
-                </p>
+                <p className="text-sm text-slate-500 mt-1">{t.addressSubtitle}</p>
               </div>
               <div className="flex flex-wrap gap-2 text-xs">
                 <span className="inline-flex items-center gap-1 bg-white border border-slate-200 px-3 py-1.5 rounded-full font-medium text-slate-700 shadow-xs">
-                  <IndianRupee className="w-3.5 h-3.5 text-emerald-700" /> ₹75 fee*
+                  <IndianRupee className="w-3.5 h-3.5 text-emerald-700" /> {t.feeBadge}
                 </span>
                 <span className="inline-flex items-center gap-1 bg-white border border-slate-200 px-3 py-1.5 rounded-full font-medium text-slate-700 shadow-xs">
-                  <Clock className="w-3.5 h-3.5 text-indigo-700" /> Up to 30 days
+                  <Clock className="w-3.5 h-3.5 text-indigo-700" /> {t.daysBadge}
                 </span>
                 <span className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full font-semibold text-emerald-800">
-                  <ShieldCheck className="w-3.5 h-3.5" /> No digits stored
+                  <ShieldCheck className="w-3.5 h-3.5" /> {t.noDigitsBadge}
                 </span>
               </div>
             </div>
 
-            {/* Animated Pipeline Stepper */}
-            <div className="relative bg-white border border-slate-200/80 rounded-2xl p-4 mb-6 shadow-xs overflow-hidden">
-              <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden mb-3">
-                <div
-                  className="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-500 ease-out"
-                  style={{ width: `${((step - 1) / 3) * 100}%` }}
-                />
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  { n: 1, label: "Documents Required" },
-                  { n: 2, label: "10th Certificate" },
-                  { n: 3, label: "Application Form" },
-                  { n: 4, label: "Score & Remarks" },
-                ].map((item) => {
-                  const done = step > item.n;
-                  const active = step === item.n;
-                  return (
-                    <div
-                      key={item.n}
-                      className={`flex items-center gap-2.5 p-2 rounded-xl transition ${
-                        active ? "bg-indigo-50 ring-1 ring-indigo-200" : ""
-                      }`}
+            {addressMode === "choice" ? (
+              <div className="space-y-5">
+                <h2 className="text-lg font-bold text-slate-900">{t.howUpdateTitle}</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-white rounded-2xl p-7 border-2 border-indigo-600 shadow-md flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-900">{t.selfTitle}</h3>
+                      <p className="text-sm text-slate-600 mt-2 leading-relaxed">{t.selfDesc}</p>
+                    </div>
+                    <button
+                      onClick={() => setAddressMode("wizard")}
+                      className="mt-6 inline-flex items-center justify-center gap-2 bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold w-fit transition"
                     >
-                      <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                          done
-                            ? "bg-emerald-600 text-white"
-                            : active
-                            ? "bg-indigo-700 text-white shadow-sm"
-                            : "bg-slate-100 text-slate-500"
-                        }`}
-                      >
-                        {done ? <Check className="w-4 h-4" /> : item.n}
-                      </div>
-                      <span
-                        className={`text-xs font-semibold truncate ${
-                          active ? "text-indigo-950" : done ? "text-emerald-800" : "text-slate-500"
-                        }`}
-                      >
-                        {item.label}
-                      </span>
+                      {t.startBtn} <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="bg-white/75 rounded-2xl p-7 border border-slate-200/80 flex flex-col justify-between opacity-85">
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-800">{t.familyTitle}</h3>
+                      <p className="text-sm text-slate-500 mt-2 leading-relaxed">{t.familyDesc}</p>
                     </div>
-                  );
-                })}
+                    <span className="mt-6 inline-block text-xs font-semibold bg-slate-100 text-slate-600 px-3 py-1 rounded-full w-fit">
+                      {t.comingSoonBadge}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-8">
-                <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
-                  {/* STEP 1: Documents Required */}
-                  {step === 1 && (
-                    <div className="space-y-5 animate-reveal">
-                      <div>
-                        <h2 className="font-bold text-xl text-slate-900">Documents Required</h2>
-                        <p className="text-sm text-slate-600 mt-1">
-                          Keep both documents ready. Your full name must match <strong>exactly (including spaces and word order)</strong> on both documents.
-                        </p>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70">
-                          <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3">
-                            <GraduationCap className="w-5 h-5" />
-                          </div>
-                          <div className="font-bold text-sm text-slate-900">1. 10th Class Certificate</div>
-                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                            Used as the master reference to extract your exact printed full name.
-                          </p>
-                        </div>
-                        <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70">
-                          <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
-                            <FileCheck2 className="w-5 h-5" />
-                          </div>
-                          <div className="font-bold text-sm text-slate-900">2. Application Form</div>
-                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                            UIDAI Certificate for Aadhaar Enrolment/Update, audited across all 8 compliance rules.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setStep(2)}
-                        className="inline-flex items-center gap-2 bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-sm transition"
-                      >
-                        Start with 10th Certificate <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
-
-                  {/* STEP 2: Upload 10th Class Certificate */}
-                  {step === 2 && (
-                    <div className="space-y-5 animate-reveal">
-                      <div>
-                        <h2 className="font-bold text-xl text-slate-900">1. Submit 10th Class Certificate</h2>
-                        <p className="text-sm text-slate-600 mt-1">
-                          Upload a clear image so the AI engine can extract your exact printed name.
-                        </p>
-                      </div>
-                      <label className="flex flex-col items-center justify-center border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-2xl p-9 cursor-pointer hover:bg-indigo-50 transition">
-                        <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3">
-                          <Upload className="w-6 h-6" />
-                        </div>
-                        <span className="text-sm font-semibold text-indigo-900">
-                          {tenthFile ? tenthFile.name : "Click to upload 10th Certificate"}
-                        </span>
-                        <span className="text-xs text-slate-500 mt-1">JPEG, PNG, or WebP</span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            setTenthFile(f);
-                            setTenthPreview(URL.createObjectURL(f));
-                            setError(null);
-                          }}
-                          className="hidden"
-                        />
-                      </label>
-                      {tenthPreview && (
-                        <div className="relative inline-block overflow-hidden rounded-xl border border-slate-200 shadow-xs">
-                          <img src={tenthPreview} alt="10th Certificate Preview" className="w-52 block" />
-                          {loading && (
-                            <>
-                              <div className="absolute inset-0 bg-indigo-950/20 backdrop-blur-[0.5px]" />
-                              <div className="scan-line" />
-                              <span className="absolute bottom-2 left-2 right-2 text-center text-[10px] font-bold uppercase tracking-wider bg-indigo-950/85 text-emerald-300 py-1 rounded-md">
-                                Extracting exact name...
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      )}
-                      {error && (
-                        <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 font-medium">
-                          {error}
-                        </div>
-                      )}
-                      <div className="flex flex-wrap gap-3 pt-1">
-                        <button onClick={() => setStep(1)} className="border border-slate-300 hover:bg-slate-50 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700">
-                          ← Back
-                        </button>
-                        <button
-                          onClick={handleVerifyTenth}
-                          disabled={!tenthFile || loading}
-                          className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition"
+            ) : (
+              <>
+                {/* Stepper */}
+                <div className="relative bg-white border border-slate-200/80 rounded-2xl p-4 mb-6 shadow-xs overflow-hidden">
+                  <div className="h-1 w-full bg-slate-100 rounded-full overflow-hidden mb-3">
+                    <div
+                      className="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-500 ease-out"
+                      style={{ width: `${((step - 1) / 3) * 100}%` }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {[
+                      { n: 1, label: t.step1 },
+                      { n: 2, label: t.step2 },
+                      { n: 3, label: t.step3 },
+                      { n: 4, label: t.step4 },
+                    ].map((item) => {
+                      const done = step > item.n;
+                      const active = step === item.n;
+                      return (
+                        <div
+                          key={item.n}
+                          className={`flex items-center gap-2.5 p-2 rounded-xl transition ${
+                            active ? "bg-indigo-50 ring-1 ring-indigo-200" : ""
+                          }`}
                         >
-                          {loading ? "Reading Name..." : "Extract Name & Continue →"}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* STEP 3: Upload Application Form */}
-                  {step === 3 && (
-                    <div className="space-y-5 animate-reveal">
-                      <div>
-                        <h2 className="font-bold text-xl text-slate-900">2. Submit Application Form</h2>
-                        <p className="text-sm text-slate-600 mt-1">
-                          Upload your completed UIDAI Certificate for full 9-point AI compliance screening.
-                        </p>
-                      </div>
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
-                        <span className="text-xs font-medium text-emerald-800">Master name from 10th Certificate:</span>
-                        <span className="text-sm font-bold text-emerald-950 font-mono bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
-                          {tenthName}
-                        </span>
-                      </div>
-                      <label className="flex flex-col items-center justify-center border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-2xl p-9 cursor-pointer hover:bg-indigo-50 transition">
-                        <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3">
-                          <Upload className="w-6 h-6" />
-                        </div>
-                        <span className="text-sm font-semibold text-indigo-900">
-                          {formFile ? formFile.name : "Click to upload Application Form"}
-                        </span>
-                        <span className="text-xs text-slate-500 mt-1">JPEG, PNG, or WebP</span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            setFormFile(f);
-                            setFormPreview(URL.createObjectURL(f));
-                            setError(null);
-                          }}
-                          className="hidden"
-                        />
-                      </label>
-                      {formPreview && (
-                        <div className="relative inline-block overflow-hidden rounded-xl border border-slate-200 shadow-xs">
-                          <img src={formPreview} alt="Application Form Preview" className="w-44 h-52 object-cover block" />
-                          {loading && (
-                            <>
-                              <div className="absolute inset-0 bg-indigo-950/20 backdrop-blur-[0.5px]" />
-                              <div className="scan-line" />
-                              <span className="absolute bottom-2 left-2 right-2 text-center text-[10px] font-bold uppercase tracking-wider bg-indigo-950/85 text-emerald-300 py-1 rounded-md">
-                                Running 9-point audit...
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      )}
-                      {error && (
-                        <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 font-medium">
-                          {error}
-                        </div>
-                      )}
-                      <div className="flex flex-wrap gap-3 pt-1">
-                        <button onClick={() => setStep(2)} className="border border-slate-300 hover:bg-slate-50 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700">
-                          ← Back
-                        </button>
-                        <button
-                          onClick={handleVerifyApplication}
-                          disabled={!formFile || loading}
-                          className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition"
-                        >
-                          {loading ? "Running AI Audit..." : "Verify Application →"}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* STEP 4: Score Ring, Action Banner, Rule Cards & GATED Official Link */}
-                  {step === 4 && result && (
-                    <div className="space-y-6 animate-reveal">
-                      <div
-                        className={`rounded-2xl p-5 border flex flex-col sm:flex-row items-center gap-5 ${
-                          result.status === "PASS"
-                            ? "bg-emerald-50 border-emerald-200"
-                            : "bg-rose-50 border-rose-200"
-                        }`}
-                      >
-                        <ScoreRing score={result.score} passed={result.status === "PASS"} />
-                        <div className="text-center sm:text-left flex-1">
-                          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-white border border-slate-200 mb-2">
-                            {result.status === "PASS" ? (
-                              <>
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                <span className="text-emerald-800">Verified • Ready to Submit</span>
-                              </>
-                            ) : (
-                              <>
-                                <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
-                                <span className="text-rose-800">Blocked • Fix Issues First</span>
-                              </>
-                            )}
-                          </div>
-                          <h2 className="text-xl font-extrabold text-slate-900">
-                            {result.status === "PASS"
-                              ? "Application Passed All Checks"
-                              : `Rejected (${result.issues?.length || 0} issue${result.issues?.length === 1 ? "" : "s"} found)`}
-                          </h2>
-                          <p className="text-xs text-slate-600 mt-1">
-                            {result.status === "PASS"
-                              ? "Your documents meet UIDAI pre-screening standards. You can now proceed to the official portal."
-                              : "External redirect is locked until all red items below are resolved and re-verified."}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {result.checks?.map((c, idx) => (
                           <div
-                            key={idx}
-                            className={`p-3.5 rounded-xl border text-sm flex items-start gap-2.5 ${
-                              c.passed
-                                ? "bg-white border-emerald-200/80 text-emerald-950"
-                                : "bg-white border-rose-200 text-rose-950 shadow-xs"
+                            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                              done ? "bg-emerald-600 text-white" : active ? "bg-indigo-700 text-white shadow-sm" : "bg-slate-100 text-slate-500"
                             }`}
                           >
-                            {c.passed ? (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                            ) : (
-                              <XCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
-                            )}
-                            <div>
-                              <div className="font-semibold text-xs text-slate-900">{c.rule}</div>
-                              <div className="text-[11px] text-slate-600 mt-0.5 leading-snug">{c.remark}</div>
+                            {done ? <Check className="w-4 h-4" /> : item.n}
+                          </div>
+                          <span className={`text-xs font-semibold truncate ${active ? "text-indigo-950" : done ? "text-emerald-800" : "text-slate-500"}`}>
+                            {item.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-8">
+                    <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+                      {step === 1 && (
+                        <div className="space-y-5 animate-reveal">
+                          <div>
+                            <h2 className="font-bold text-xl text-slate-900">{t.docsReqTitle}</h2>
+                            <p className="text-sm text-slate-600 mt-1">{t.docsReqDesc}</p>
+                          </div>
+
+                          <div className="space-y-2">
+                            <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+                              {t.selectDocumentLabel}
+                            </label>
+                            <select
+                              value={poaDoc}
+                              onChange={(e) => setPoaDoc(e.target.value)}
+                              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-600"
+                            >
+                              {Object.entries(t.poaOptions).map(([key, label]) => (
+                                <option key={key} value={key}>
+                                  {label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70">
+                              <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3">
+                                <GraduationCap className="w-5 h-5" />
+                              </div>
+                              <div className="font-bold text-sm text-slate-900">{t.doc1Title}</div>
+                              <p className="text-xs text-slate-600 mt-1 leading-relaxed">{t.doc1Desc}</p>
+                            </div>
+                            <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70">
+                              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+                                <FileCheck2 className="w-5 h-5" />
+                              </div>
+                              <div className="font-bold text-sm text-slate-900">{t.doc2Title}</div>
+                              <p className="text-xs text-slate-600 mt-1 leading-relaxed">{t.doc2Desc}</p>
                             </div>
                           </div>
-                        ))}
-                      </div>
 
-                      <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
-                        {result.status === "PASS" && result.official_url && (
-                          <a
-                            href={result.official_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-sm transition"
+                          <div className="flex flex-wrap gap-3">
+                            <button
+                              onClick={() => setAddressMode("choice")}
+                              className="border border-slate-300 hover:bg-slate-50 px-5 py-3 rounded-xl text-sm font-semibold text-slate-700"
+                            >
+                              {t.backBtn}
+                            </button>
+                            <button
+                              onClick={() => setStep(2)}
+                              className="inline-flex items-center gap-2 bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-sm transition"
+                            >
+                              {t.continueBtn} <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {step === 2 && (
+                        <div className="space-y-5 animate-reveal">
+                          <div>
+                            <h2 className="font-bold text-xl text-slate-900">{t.upload10thTitle}</h2>
+                            <p className="text-sm text-slate-600 mt-1">{t.upload10thDesc}</p>
+                          </div>
+                          <label className="flex flex-col items-center justify-center border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-2xl p-9 cursor-pointer hover:bg-indigo-50 transition">
+                            <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3">
+                              <Upload className="w-6 h-6" />
+                            </div>
+                            <span className="text-sm font-semibold text-indigo-900">
+                              {tenthFile ? tenthFile.name : t.clickUpload10th}
+                            </span>
+                            <span className="text-xs text-slate-500 mt-1">{t.fileTypes}</span>
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (!f) return;
+                                setTenthFile(f);
+                                setTenthPreview(URL.createObjectURL(f));
+                                setError(null);
+                              }}
+                              className="hidden"
+                            />
+                          </label>
+                          {tenthPreview && (
+                            <div className="relative inline-block overflow-hidden rounded-xl border border-slate-200 shadow-xs">
+                              <img src={tenthPreview} alt={t.step2} className="w-52 block" />
+                              {loading && (
+                                <>
+                                  <div className="absolute inset-0 bg-indigo-950/20 backdrop-blur-[0.5px]" />
+                                  <div className="scan-line" />
+                                  <span className="absolute bottom-2 left-2 right-2 text-center text-[10px] font-bold uppercase tracking-wider bg-indigo-950/85 text-emerald-300 py-1 rounded-md">
+                                    {t.extractingName}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          )}
+                          {error && (
+                            <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 font-medium">
+                              {error}
+                            </div>
+                          )}
+                          <div className="flex flex-wrap gap-3 pt-1">
+                            <button onClick={() => setStep(1)} className="border border-slate-300 hover:bg-slate-50 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700">
+                              {t.backBtn}
+                            </button>
+                            <button
+                              onClick={handleVerifyTenth}
+                              disabled={!tenthFile || loading}
+                              className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition"
+                            >
+                              {loading ? t.readingName : t.extractContinue}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {step === 3 && (
+                        <div className="space-y-5 animate-reveal">
+                          <div>
+                            <h2 className="font-bold text-xl text-slate-900">{t.uploadFormTitle}</h2>
+                            <p className="text-sm text-slate-600 mt-1">{t.uploadFormDesc}</p>
+                          </div>
+                          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                            <span className="text-xs font-medium text-emerald-800">{t.masterNameLabel}</span>
+                            <span className="text-sm font-bold text-emerald-950 font-mono bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
+                              {tenthName}
+                            </span>
+                          </div>
+                          <label className="flex flex-col items-center justify-center border-2 border-dashed border-indigo-300 bg-indigo-50/40 rounded-2xl p-9 cursor-pointer hover:bg-indigo-50 transition">
+                            <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-3">
+                              <Upload className="w-6 h-6" />
+                            </div>
+                            <span className="text-sm font-semibold text-indigo-900">
+                              {formFile ? formFile.name : t.clickUploadForm}
+                            </span>
+                            <span className="text-xs text-slate-500 mt-1">{t.fileTypes}</span>
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (!f) return;
+                                setFormFile(f);
+                                setFormPreview(URL.createObjectURL(f));
+                                setError(null);
+                              }}
+                              className="hidden"
+                            />
+                          </label>
+                          {formPreview && (
+                            <div className="relative inline-block overflow-hidden rounded-xl border border-slate-200 shadow-xs">
+                              <img src={formPreview} alt={t.step3} className="w-44 h-52 object-cover block" />
+                              {loading && (
+                                <>
+                                  <div className="absolute inset-0 bg-indigo-950/20 backdrop-blur-[0.5px]" />
+                                  <div className="scan-line" />
+                                  <span className="absolute bottom-2 left-2 right-2 text-center text-[10px] font-bold uppercase tracking-wider bg-indigo-950/85 text-emerald-300 py-1 rounded-md">
+                                    {t.runningAudit}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          )}
+                          {error && (
+                            <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 font-medium">
+                              {error}
+                            </div>
+                          )}
+                          <div className="flex flex-wrap gap-3 pt-1">
+                            <button onClick={() => setStep(2)} className="border border-slate-300 hover:bg-slate-50 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700">
+                              {t.backBtn}
+                            </button>
+                            <button
+                              onClick={handleVerifyApplication}
+                              disabled={!formFile || loading}
+                              className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition"
+                            >
+                              {loading ? t.runningAudit : t.verifyAppBtn}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {step === 4 && result && (
+                        <div className="space-y-6 animate-reveal">
+                          <div
+                            className={`rounded-2xl p-5 border flex flex-col sm:flex-row items-center gap-5 ${
+                              result.status === "PASS" ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"
+                            }`}
                           >
-                            Proceed to Official myAadhaar Portal <ArrowUpRight className="w-4 h-4" />
-                          </a>
-                        )}
-                        <button
-                          onClick={resetWizard}
-                          className="inline-flex items-center gap-2 bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-3 rounded-xl text-sm font-semibold transition"
-                        >
-                          <RotateCcw className="w-4 h-4" /> Verify Another Application
-                        </button>
-                      </div>
+                            <ScoreRing score={result.score} passed={result.status === "PASS"} />
+                            <div className="text-center sm:text-left flex-1">
+                              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-white border border-slate-200 mb-2">
+                                {result.status === "PASS" ? (
+                                  <>
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                    <span className="text-emerald-800">{t.verifiedReady}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
+                                    <span className="text-rose-800">{t.blockedFix}</span>
+                                  </>
+                                )}
+                              </div>
+                              <h2 className="text-xl font-extrabold text-slate-900">
+                                {result.status === "PASS" ? t.passedAll : t.rejectedTitle(result.issues?.length || 0)}
+                              </h2>
+                              <p className="text-xs text-slate-600 mt-1">
+                                {result.status === "PASS" ? t.passedDesc : t.rejectedDesc}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {result.checks?.map((c, idx) => (
+                              <div
+                                key={idx}
+                                className={`p-3.5 rounded-xl border text-sm flex items-start gap-2.5 ${
+                                  c.passed ? "bg-white border-emerald-200/80 text-emerald-950" : "bg-white border-rose-200 text-rose-950 shadow-xs"
+                                }`}
+                              >
+                                {c.passed ? (
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                                ) : (
+                                  <XCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
+                                )}
+                                <div>
+                                  <div className="font-semibold text-xs text-slate-900">{c.rule}</div>
+                                  <div className="text-[11px] text-slate-600 mt-0.5 leading-snug">{c.remark}</div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
+                            {result.status === "PASS" && result.official_url && (
+                              <a
+                                href={result.official_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-sm transition"
+                              >
+                                {t.proceedOfficial} <ArrowUpRight className="w-4 h-4" />
+                              </a>
+                            )}
+                            <button
+                              onClick={resetWizard}
+                              className="inline-flex items-center gap-2 bg-indigo-700 hover:bg-indigo-800 text-white px-5 py-3 rounded-xl text-sm font-semibold transition"
+                            >
+                              <RotateCcw className="w-4 h-4" /> {t.verifyAnother}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Clean Rules Sidebar */}
-              <aside className="lg:col-span-4 space-y-4">
-                <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-3">
-                    <ShieldCheck className="w-4 h-4 text-indigo-700" />
-                    9-Point AI Compliance Audit
                   </div>
-                  <ul className="space-y-2 text-xs text-slate-600">
-                    {[
-                      "Exact name match (spaces & word order)",
-                      "All details filled in BLOCK letters",
-                      "Zero scribbles, folds, burns, or watermarks",
-                      "Applicant (1×) & Certifier (2×) centered signs",
-                      "Cross-sign starts center below neck → paper",
-                      "Double stamp (below sign + certifier box)",
-                      "Top checklist & certifier cadre boxes ticked",
-                      "Issued within last 3 months (90 days)",
-                      "Passport photo has a light background",
-                    ].map((rule, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="w-4 h-4 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                          {i + 1}
-                        </span>
-                        <span>{rule}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
 
-                <div className="bg-slate-900 text-slate-200 rounded-2xl p-5">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
-                    <Lock className="w-3.5 h-3.5" /> Redirect Protection
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    To prevent wasted submissions, the official UIDAI link stays locked until your documents pass all checks on this portal.
-                  </p>
+                  <aside className="lg:col-span-4 space-y-4">
+                    <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                      <div className="flex items-center gap-2 text-sm font-bold text-slate-900 mb-3">
+                        <ShieldCheck className="w-4 h-4 text-indigo-700" />
+                        {t.sidebarTitle}
+                      </div>
+                      <ul className="space-y-2 text-xs text-slate-600">
+                        {t.rules.map((rule, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="w-4 h-4 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                              {i + 1}
+                            </span>
+                            <span>{rule}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="bg-slate-900 text-slate-200 rounded-2xl p-5">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                        <Lock className="w-3.5 h-3.5" /> {t.redirectTitle}
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">{t.redirectDesc}</p>
+                    </div>
+                  </aside>
                 </div>
-              </aside>
-            </div>
+              </>
+            )}
           </section>
         )}
       </main>
 
       <footer className="bg-slate-950 text-slate-400 text-xs py-6 px-4 text-center mt-auto border-t border-slate-800">
-        National Citizen Portal Prototype • Hybrid AI Verification (FastAPI + Gemini 3.5 Flash-Lite + Deterministic Rule Engine) • No Aadhaar numbers are stored or returned.
+        {t.footerText}
       </footer>
     </div>
   );

@@ -1,5 +1,7 @@
 export const UI_TEXT = {
   en: {
+    topDisclaimer:
+      "Independent prototype. Not affiliated with UIDAI or the Government of India.",
     brandTitle: "National Citizen Portal",
     brandSubtitle: "AI Document Pre-Screening Hub",
     aiReady: "AI Engine Ready",
@@ -9,7 +11,8 @@ export const UI_TEXT = {
 
     heroBadge: "Verify Before You Submit • Zero Rejected Applications",
     heroTitle: "Where Government Information Converges",
-    heroSubtitle: "Single-window access to citizen-centric services and verified government schemes.",
+    heroSubtitle:
+      "Single-window access to citizen-centric services and verified government schemes.",
     searchPlaceholder: "Search Aadhaar update, schemes, services...",
     explore: "Explore",
 
@@ -48,6 +51,13 @@ export const UI_TEXT = {
     liveBadge: "LIVE",
     displayOnly: "Display only",
 
+    categoryNames: {
+      "utility-bill-payments": "Utility & Bill Payments",
+    },
+    serviceNames: {
+      aadhaar: "Aadhaar",
+    },
+
     myAadhaarTag: "Mera Aadhaar, Meri Pehchaan",
     myAadhaarTitle: "myAadhaar Portal",
     myAadhaarSubtitle:
@@ -62,6 +72,21 @@ export const UI_TEXT = {
     updateAddress: "Update Address",
     updateAddressDesc:
       "AI pre-screening against 10th certificate & 8 UIDAI rules before official submission.",
+    updateBiometrics: "Update Biometrics",
+    biometricsDesc: "Fingerprint, iris, and photograph update.",
+    updateDob: "Update Date of Birth",
+    dobDesc: "Requires valid Proof of Date of Birth.",
+    updateDocuments: "Update Documents",
+    documentsDesc: "Keep PoI and PoA records current.",
+    updateEmail: "Update Email",
+    emailDesc: "Link or verify email address via OTP.",
+    updateMobile: "Update Mobile Number",
+    mobileDesc: "Requires biometric authentication in person.",
+    updateName: "Update Name",
+    nameDesc: "Requires matching Proof of Identity.",
+    reportDeath: "Report Death for Deactivation",
+    deathDesc: "Request deactivation using death certificate.",
+
     liveAiPreScreener: "Live AI Pre-Screener",
     atCentre: "At an Aadhaar centre",
     docCheck: "Document check",
@@ -73,10 +98,40 @@ export const UI_TEXT = {
     daysBadge: "Up to 30 days",
     noDigitsBadge: "No digits stored",
 
+    howUpdateTitle: "How would you like to update your address?",
+    selfTitle: "Self",
+    selfDesc:
+      "Update your own address using documents in your name on the official portal.",
+    startBtn: "Start",
+    familyTitle: "Based on a family member",
+    familyDesc:
+      "Update using relationship proof with a family member's Aadhaar.",
+    comingSoonBadge: "Coming soon",
+
     step1: "Documents Required",
     step2: "10th Certificate",
     step3: "Application Form",
     step4: "Score & Remarks",
+
+    selectDocumentLabel: "Which document will you use?",
+    poaOptions: {
+      passport: "Indian Passport",
+      voter: "Voter ID Card (EPIC)",
+      ration: "Ration / PDS photo card",
+      bankStatement: "Bank / Post Office account statement",
+      passbook: "Bank or post office passbook (with photo)",
+      utilityBill:
+        "Electricity, water, gas, landline, broadband or post-paid mobile bill",
+      propertyTax: "Property tax receipt",
+      rentAgreement: "Rent, lease or lease and licence agreement",
+      saleDeed: "Registered sale agreement or gift deed",
+      allotmentLetter: "Government accommodation allotment letter",
+      insurance: "Life or medical insurance policy",
+      uidaiCert:
+        "Certificate for Aadhaar Enrolment/Update (signed by an officer)",
+      other: "Other (type the name)",
+    },
+    continueBtn: "Continue",
 
     docsReqTitle: "Documents Required",
     docsReqDesc:
@@ -106,6 +161,9 @@ export const UI_TEXT = {
     runningAudit: "Running 9-point audit...",
     verifyAppBtn: "Verify Application →",
 
+    errTenth: "Could not verify 10th certificate.",
+    errForm: "Could not verify application form.",
+
     verifiedReady: "Verified • Ready to Submit",
     blockedFix: "Blocked • Fix Issues First",
     passedAll: "Application Passed All Checks",
@@ -133,10 +191,12 @@ export const UI_TEXT = {
     redirectDesc:
       "To prevent wasted submissions, the official UIDAI link stays locked until your documents pass all checks on this portal.",
     footerText:
-      "National Citizen Portal Prototype • Hybrid AI Verification (FastAPI + Gemini 3.5 Flash-Lite + Deterministic Rule Engine) • No Aadhaar numbers are stored or returned.",
+      "National Citizen Portal Prototype • Hybrid AI Verification (FastAPI + Gemini 3.5 Flash-Lite + Deterministic Rule Engine) • No ID numbers are stored or returned.",
   },
 
   hi: {
+    topDisclaimer:
+      "स्वतंत्र प्रोटोटाइप। UIDAI या भारत सरकार से संबद्ध नहीं।",
     brandTitle: "राष्ट्रीय नागरिक पोर्टल",
     brandSubtitle: "एआई दस्तावेज़ पूर्व-जाँच केंद्र",
     aiReady: "एआई इंजन तैयार है",
@@ -146,7 +206,8 @@ export const UI_TEXT = {
 
     heroBadge: "जमा करने से पहले जाँचें • शून्य अस्वीकृत आवेदन",
     heroTitle: "जहाँ सरकारी जानकारी एक साथ मिलती है",
-    heroSubtitle: "नागरिक-केंद्रित सेवाओं और सत्यापित सरकारी योजनाओं तक एक ही स्थान पर पहुँच।",
+    heroSubtitle:
+      "नागरिक-केंद्रित सेवाओं और सत्यापित सरकारी योजनाओं तक एक ही स्थान पर पहुँच।",
     searchPlaceholder: "आधार अपडेट, योजनाएँ, सेवाएँ खोजें...",
     explore: "खोजें",
 
@@ -185,6 +246,13 @@ export const UI_TEXT = {
     liveBadge: "लाइव",
     displayOnly: "केवल देखने के लिए",
 
+    categoryNames: {
+      "utility-bill-payments": "उपयोगिता और बिल भुगतान",
+    },
+    serviceNames: {
+      aadhaar: "आधार",
+    },
+
     myAadhaarTag: "मेरा आधार, मेरी पहचान",
     myAadhaarTitle: "मायआधार पोर्टल",
     myAadhaarSubtitle:
@@ -199,6 +267,21 @@ export const UI_TEXT = {
     updateAddress: "पता अपडेट करें",
     updateAddressDesc:
       "आधिकारिक सबमिशन से पहले 10वीं प्रमाणपत्र और 8 यूआईडीएआई नियमों से एआई जाँच।",
+    updateBiometrics: "बायोमेट्रिक्स अपडेट करें",
+    biometricsDesc: "फ़िंगरप्रिंट, आईरिस और फ़ोटो अपडेट।",
+    updateDob: "जन्म तिथि अपडेट करें",
+    dobDesc: "जन्म तिथि का मान्य प्रमाण आवश्यक है।",
+    updateDocuments: "दस्तावेज़ अपडेट करें",
+    documentsDesc: "PoI और PoA रिकॉर्ड अद्यतित रखें।",
+    updateEmail: "ईमेल अपडेट करें",
+    emailDesc: "OTP के माध्यम से ईमेल जोड़ें या सत्यापित करें।",
+    updateMobile: "मोबाइल नंबर अपडेट करें",
+    mobileDesc: "व्यक्तिगत बायोमेट्रिक प्रमाणीकरण आवश्यक है।",
+    updateName: "नाम अपडेट करें",
+    nameDesc: "मिलान वाला पहचान प्रमाण आवश्यक है।",
+    reportDeath: "निष्क्रियता के लिए मृत्यु दर्ज करें",
+    deathDesc: "मृत्यु प्रमाणपत्र के साथ निष्क्रियता का अनुरोध करें।",
+
     liveAiPreScreener: "लाइव एआई पूर्व-जाँच",
     atCentre: "आधार केंद्र पर",
     docCheck: "दस्तावेज़ जाँच",
@@ -210,10 +293,40 @@ export const UI_TEXT = {
     daysBadge: "30 दिन तक",
     noDigitsBadge: "कोई अंक सहेजा नहीं जाता",
 
+    howUpdateTitle: "आप अपना पता कैसे अपडेट करना चाहेंगे?",
+    selfTitle: "स्वयं",
+    selfDesc:
+      "आधिकारिक पोर्टल पर अपने नाम के दस्तावेज़ों से अपना पता अपडेट करें।",
+    startBtn: "शुरू करें",
+    familyTitle: "परिवार के सदस्य के आधार पर",
+    familyDesc:
+      "परिवार के सदस्य के आधार के साथ संबंध प्रमाण का उपयोग करके अपडेट करें।",
+    comingSoonBadge: "जल्द आ रहा है",
+
     step1: "आवश्यक दस्तावेज़",
     step2: "10वीं प्रमाणपत्र",
     step3: "आवेदन फ़ॉर्म",
     step4: "स्कोर और टिप्पणी",
+
+    selectDocumentLabel: "आप कौन-सा दस्तावेज़ उपयोग करेंगे?",
+    poaOptions: {
+      passport: "भारतीय पासपोर्ट",
+      voter: "मतदाता पहचान पत्र (EPIC)",
+      ration: "राशन / PDS फ़ोटो कार्ड",
+      bankStatement: "बैंक / डाकघर खाता विवरण",
+      passbook: "बैंक या डाकघर पासबुक (फ़ोटो सहित)",
+      utilityBill:
+        "बिजली, पानी, गैस, लैंडलाइन, ब्रॉडबैंड या पोस्ट-पेड बिल",
+      propertyTax: "संपत्ति कर रसीद",
+      rentAgreement: "किराया, लीज़ या लीज़ और लाइसेंस समझौता",
+      saleDeed: "पंजीकृत बिक्री समझौता या उपहार विलेख",
+      allotmentLetter: "सरकारी आवास आवंटन पत्र",
+      insurance: "जीवन या स्वास्थ्य बीमा पॉलिसी",
+      uidaiCert:
+        "आधार नामांकन/अपडेट प्रमाणपत्र (अधिकारी द्वारा हस्ताक्षरित)",
+      other: "अन्य (नाम लिखें)",
+    },
+    continueBtn: "जारी रखें",
 
     docsReqTitle: "आवश्यक दस्तावेज़",
     docsReqDesc:
@@ -221,7 +334,8 @@ export const UI_TEXT = {
     doc1Title: "1. 10वीं कक्षा का प्रमाणपत्र",
     doc1Desc: "सटीक नाम निकालने के लिए मुख्य संदर्भ के रूप में उपयोग किया जाता है।",
     doc2Title: "2. आवेदन फ़ॉर्म",
-    doc2Desc: "आधार नामांकन/अपडेट प्रमाणपत्र, जिसकी सभी 8 नियमों के अनुसार जाँच की जाती है।",
+    doc2Desc:
+      "आधार नामांकन/अपडेट प्रमाणपत्र, जिसकी सभी 8 नियमों के अनुसार जाँच की जाती है।",
     startWith10th: "10वीं प्रमाणपत्र से शुरू करें",
 
     upload10thTitle: "1. 10वीं कक्षा का प्रमाणपत्र जमा करें",
@@ -234,11 +348,15 @@ export const UI_TEXT = {
     readingName: "नाम पढ़ा जा रहा है...",
 
     uploadFormTitle: "2. आवेदन फ़ॉर्म जमा करें",
-    uploadFormDesc: "पूरी 9-बिंदु एआई जाँच के लिए अपना भरा हुआ यूआईडीएआई प्रमाणपत्र अपलोड करें।",
+    uploadFormDesc:
+      "पूरी 9-बिंदु एआई जाँच के लिए अपना भरा हुआ यूआईडीएआई प्रमाणपत्र अपलोड करें।",
     masterNameLabel: "10वीं प्रमाणपत्र से मुख्य नाम:",
     clickUploadForm: "आवेदन फ़ॉर्म अपलोड करने के लिए क्लिक करें",
     runningAudit: "9-बिंदु जाँच चल रही है...",
     verifyAppBtn: "आवेदन सत्यापित करें →",
+
+    errTenth: "10वीं प्रमाणपत्र सत्यापित नहीं हो सका।",
+    errForm: "आवेदन फ़ॉर्म सत्यापित नहीं हो सका।",
 
     verifiedReady: "सत्यापित • जमा करने के लिए तैयार",
     blockedFix: "अवरुद्ध • पहले त्रुटियाँ सुधारें",
@@ -267,10 +385,12 @@ export const UI_TEXT = {
     redirectDesc:
       "व्यर्थ सबमिशन से बचने के लिए, जब तक आपके दस्तावेज़ यहाँ सभी जाँच पास नहीं करते, आधिकारिक यूआईडीएआई लिंक बंद रहता है।",
     footerText:
-      "राष्ट्रीय नागरिक पोर्टल प्रोटोटाइप • हाइब्रिड एआई सत्यापन (FastAPI + Gemini 3.5 Flash-Lite) • कोई आधार नंबर सहेजा या वापस नहीं किया जाता।",
+      "राष्ट्रीय नागरिक पोर्टल प्रोटोटाइप • हाइब्रिड एआई सत्यापन (FastAPI + Gemini 3.5 Flash-Lite) • कोई आईडी नंबर सहेजा या वापस नहीं किया जाता।",
   },
 
   te: {
+    topDisclaimer:
+      "స్వతంత్ర ప్రోటోటైప్. UIDAI లేదా భారత ప్రభుత్వంతో అనుబంధించబడలేదు.",
     brandTitle: "జాతీయ పౌర పోర్టల్",
     brandSubtitle: "AI పత్రాల ముందస్తు తనిఖీ కేంద్రం",
     aiReady: "AI ఇంజిన్ సిద్ధంగా ఉంది",
@@ -280,7 +400,8 @@ export const UI_TEXT = {
 
     heroBadge: "సమర్పించే ముందే తనిఖీ చేయండి • తిరస్కరణలు లేకుండా",
     heroTitle: "ప్రభుత్వ సమాచారం కలిసే చోటు",
-    heroSubtitle: "పౌర-కేంద్రీకృత సేవలు మరియు ధృవీకరించబడిన ప్రభుత్వ పథకాలకు సింగిల్-విండో యాక్సెస్.",
+    heroSubtitle:
+      "పౌర-కేంద్రీకృత సేవలు మరియు ధృవీకరించబడిన ప్రభుత్వ పథకాలకు సింగిల్-విండో యాక్సెస్.",
     searchPlaceholder: "ఆధార్ అప్‌డేట్, పథకాలు, సేవలు వెతకండి...",
     explore: "అన్వేషించండి",
 
@@ -319,6 +440,13 @@ export const UI_TEXT = {
     liveBadge: "లైవ్",
     displayOnly: "చూడటానికి మాత్రమే",
 
+    categoryNames: {
+      "utility-bill-payments": "యుటిలిటీ & బిల్లు చెల్లింపులు",
+    },
+    serviceNames: {
+      aadhaar: "ఆధార్",
+    },
+
     myAadhaarTag: "మేరా ఆధార్, మేరీ పెహచాన్",
     myAadhaarTitle: "myAadhaar పోర్టల్",
     myAadhaarSubtitle:
@@ -333,6 +461,21 @@ export const UI_TEXT = {
     updateAddress: "చిరునామా అప్‌డేట్ చేయండి",
     updateAddressDesc:
       "అధికారిక సమర్పణకు ముందు 10వ తరగతి సర్టిఫికెట్ మరియు 8 UIDAI నియమాల తనిఖీ.",
+    updateBiometrics: "బయోమెట్రిక్స్ అప్‌డేట్ చేయండి",
+    biometricsDesc: "వేలిముద్ర, ఐరిస్ మరియు ఫోటో అప్‌డేట్.",
+    updateDob: "పుట్టిన తేదీ అప్‌డేట్ చేయండి",
+    dobDesc: "చెల్లుబాటు అయ్యే పుట్టిన తేదీ రుజువు అవసరం.",
+    updateDocuments: "పత్రాలు అప్‌డేట్ చేయండి",
+    documentsDesc: "PoI మరియు PoA రికార్డులను తాజాగా ఉంచండి.",
+    updateEmail: "ఇమెయిల్ అప్‌డేట్ చేయండి",
+    emailDesc: "OTP ద్వారా ఇమెయిల్ లింక్ లేదా ధృవీకరించండి.",
+    updateMobile: "మొబైల్ నంబర్ అప్‌డేట్ చేయండి",
+    mobileDesc: "వ్యక్తిగత బయోమెట్రిక్ ధృవీకరణ అవసరం.",
+    updateName: "పేరు అప్‌డేట్ చేయండి",
+    nameDesc: "సరిపోయే గుర్తింపు రుజువు అవసరం.",
+    reportDeath: "నిష్క్రియం కోసం మరణాన్ని నివేదించండి",
+    deathDesc: "మరణ ధృవీకరణ పత్రంతో నిష్క్రియం చేయమని అభ్యర్థించండి.",
+
     liveAiPreScreener: "లైవ్ AI తనిఖీ",
     atCentre: "ఆధార్ కేంద్రంలో",
     docCheck: "పత్ర తనిఖీ",
@@ -344,10 +487,40 @@ export const UI_TEXT = {
     daysBadge: "30 రోజుల వరకు",
     noDigitsBadge: "నంబర్లు సేవ్ చేయబడవు",
 
+    howUpdateTitle: "మీరు మీ చిరునామాను ఎలా అప్‌డేట్ చేయాలనుకుంటున్నారు?",
+    selfTitle: "మీ స్వంతంగా",
+    selfDesc:
+      "అధికారిక పోర్టల్‌లో మీ పేరుతో ఉన్న పత్రాలతో మీ చిరునామాను అప్‌డేట్ చేయండి.",
+    startBtn: "ప్రారంభించండి",
+    familyTitle: "కుటుంబ సభ్యుని ఆధారంగా",
+    familyDesc:
+      "కుటుంబ సభ్యుని ఆధార్‌తో సంబంధ రుజువు ఉపయోగించి అప్‌డేట్ చేయండి.",
+    comingSoonBadge: "త్వరలో వస్తోంది",
+
     step1: "అవసరమైన పత్రాలు",
     step2: "10వ తరగతి సర్టిఫికెట్",
     step3: "దరఖాస్తు ఫారమ్",
     step4: "స్కోర్ & వ్యాఖ్యలు",
+
+    selectDocumentLabel: "మీరు ఏ పత్రాన్ని ఉపయోగిస్తున్నారు?",
+    poaOptions: {
+      passport: "భారతీయ పాస్‌పోర్ట్",
+      voter: "ఓటరు గుర్తింపు కార్డు (EPIC)",
+      ration: "రేషన్ / PDS ఫోటో కార్డు",
+      bankStatement: "బ్యాంక్ / పోస్టాఫీస్ ఖాతా స్టేట్‌మెంట్",
+      passbook: "బ్యాంక్ లేదా పోస్టాఫీస్ పాస్‌బుక్ (ఫోటోతో)",
+      utilityBill:
+        "విద్యుత్, నీరు, గ్యాస్, ల్యాండ్‌లైన్, బ్రాడ్‌బ్యాండ్ లేదా పోస్ట్-పెయిడ్ బిల్లు",
+      propertyTax: "ఆస్తి పన్ను రసీదు",
+      rentAgreement: "అద్దె, లీజు లేదా లీజు & లైసెన్స్ ఒప్పందం",
+      saleDeed: "రిజిస్టర్డ్ సేల్ అగ్రిమెంట్ లేదా గిఫ్ట్ డీడ్",
+      allotmentLetter: "ప్రభుత్వ వసతి కేటాయింపు లేఖ",
+      insurance: "జీవిత లేదా వైద్య బీమా పాలసీ",
+      uidaiCert:
+        "ఆధార్ నమోదు/అప్‌డేట్ సర్టిఫికెట్ (అధికారి సంతకంతో)",
+      other: "ఇతరమైనది (పేరు టైప్ చేయండి)",
+    },
+    continueBtn: "కొనసాగించండి",
 
     docsReqTitle: "అవసరమైన పత్రాలు",
     docsReqDesc:
@@ -355,7 +528,8 @@ export const UI_TEXT = {
     doc1Title: "1. 10వ తరగతి సర్టిఫికెట్",
     doc1Desc: "మీ ఖచ్చితమైన పేరును సేకరించడానికి ప్రధాన ఆధారంగా ఉపయోగించబడుతుంది.",
     doc2Title: "2. దరఖాస్తు ఫారమ్",
-    doc2Desc: "UIDAI ఆధార్ సర్టిఫికెట్, ఇది మొత్తం 8 నియమాల ప్రకారం తనిఖీ చేయబడుతుంది.",
+    doc2Desc:
+      "UIDAI ఆధార్ సర్టిఫికెట్, ఇది మొత్తం 8 నియమాల ప్రకారం తనిఖీ చేయబడుతుంది.",
     startWith10th: "10వ సర్టిఫికెట్‌తో ప్రారంభించండి",
 
     upload10thTitle: "1. 10వ తరగతి సర్టిఫికెట్ సమర్పించండి",
@@ -368,11 +542,15 @@ export const UI_TEXT = {
     readingName: "పేరు చదువుతోంది...",
 
     uploadFormTitle: "2. దరఖాస్తు ఫారమ్ సమర్పించండి",
-    uploadFormDesc: "పూర్తి 9-పాయింట్ల AI తనిఖీ కోసం మీ పూర్తి చేసిన UIDAI ఫారమ్‌ను అప్‌లోడ్ చేయండి.",
+    uploadFormDesc:
+      "పూర్తి 9-పాయింట్ల AI తనిఖీ కోసం మీ పూర్తి చేసిన UIDAI ఫారమ్‌ను అప్‌లోడ్ చేయండి.",
     masterNameLabel: "10వ సర్టిఫికెట్ నుండి ప్రధాన పేరు:",
     clickUploadForm: "దరఖాస్తు ఫారమ్ అప్‌లోడ్ చేయడానికి క్లిక్ చేయండి",
     runningAudit: "9-పాయింట్ల తనిఖీ జరుగుతోంది...",
     verifyAppBtn: "దరఖాస్తును ధృవీకరించండి →",
+
+    errTenth: "10వ తరగతి సర్టిఫికెట్‌ను ధృవీకరించలేకపోయాము.",
+    errForm: "దరఖాస్తు ఫారమ్‌ను ధృవీకరించలేకపోయాము.",
 
     verifiedReady: "ధృవీకరించబడింది • సమర్పణకు సిద్ధం",
     blockedFix: "నిలిపివేయబడింది • ముందుగా లోపాలు సరిచేయండి",
@@ -401,6 +579,6 @@ export const UI_TEXT = {
     redirectDesc:
       "మీ పత్రాలు ఇక్కడ అన్ని తనిఖీలలో పాస్ అయ్యే వరకు అధికారిక UIDAI లింక్ లాక్ చేయబడి ఉంటుంది.",
     footerText:
-      "జాతీయ పౌర పోర్టల్ ప్రోటోటైప్ • హైబ్రిడ్ AI ధృవీకరణ (FastAPI + Gemini 3.5 Flash-Lite) • ఆధార్ నంబర్లు సేవ్ చేయబడవు.",
+      "జాతీయ పౌర పోర్టల్ ప్రోటోటైప్ • హైబ్రిడ్ AI ధృవీకరణ (FastAPI + Gemini 3.5 Flash-Lite) • ఐడీ నంబర్లు సేవ్ చేయబడవు.",
   },
 };

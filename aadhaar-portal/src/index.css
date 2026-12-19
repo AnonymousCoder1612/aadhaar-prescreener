@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #f4f6fb;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Crisp institutional easing (no bouncy AI-slop springs) */
+:root {
+  --ease-civic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes docScan {
+  0% {
+    top: 4%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-reveal {
+  animation: revealUp 0.42s var(--ease-civic) both;
+}
+
+.delay-1 {
+  animation-delay: 70ms;
+}
+.delay-2 {
+  animation-delay: 140ms;
+}
+.delay-3 {
+  animation-delay: 210ms;
+}
+
+/* Real-time document verification scanline */
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #10b981, #6366f1, transparent);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
+  animation: docScan 1.65s var(--ease-civic) infinite;
+}
+
+/* Subtle hover lift for primary cards */
+.civic-card {
+  transition:
+    transform 240ms var(--ease-civic),
+    box-shadow 240ms var(--ease-civic),
+    border-color 240ms var(--ease-civic);
+}
+.civic-card:hover {
+  transform: translateY(-2px);
+}

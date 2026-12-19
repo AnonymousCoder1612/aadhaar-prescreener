@@ -1,3 +1,4 @@
+import { UI_TEXT } from "./i18n";
 import React, { useState } from "react";
 import {
   ShieldCheck,
@@ -192,7 +193,8 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  const t = TRANSLATIONS[lang];
+  const t = UI_TEXT[lang];
+
 
   const resetWizard = () => {
     setStep(1);

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
-import { SERVICE_CATEGORIES, getClassifiedServices } from "../data/servicesData";
+import { SERVICE_CATEGORIES, getClassifiedServices } from "./servicesData";
+
 
 export default function ServicesClassifier({ onSelectService }) {
   const [activeCategory, setActiveCategory] = useState("Utility & Bill Payments");

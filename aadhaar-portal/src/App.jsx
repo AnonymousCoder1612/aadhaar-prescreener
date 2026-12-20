@@ -1,3 +1,8 @@
+import ServicesClassifier from "./ServicesClassifier";
+import UpdateAddressHeader from "./UpdateAddressHeader";
+import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
+import PortalChatbot from "./PortalChatbot";
+
 import React, { useState } from "react";
 import {
   ShieldCheck,

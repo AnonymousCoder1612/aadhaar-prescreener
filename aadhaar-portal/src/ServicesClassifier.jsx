@@ -1,5 +1,44 @@
 import { useMemo, useRef, useState } from "react";
 import { SERVICE_CATEGORIES, getClassifiedServices } from "./servicesData.js";
+const ICON_MAP = {
+  "Aadhaar": "aadhaar.png",
+  "DigiLocker": "digilocker.png",
+  "PAN Card Services": "pancard.png",
+  "Passport Seva": "passport.png",
+  "Voter ID Services": "voterid.png",
+  "Indian Railways (IRCTC)": "irctc.png",
+  "Vahan RC Services": "vahan.png",
+  "Sarathi Driving Licence": "sarathi.png",
+  "Delhi Tourism": "delhi_tourism.png",
+  "ABHA Health Account": "abha.png",
+  "ORS Patient Portal": "ors_patient.png",
+  "Ayushman Bharat": "ayushman_bharat.png",
+  "Cyber Crime Portal": "cyber_crime.png",
+  "Tele-Law": "tele_law.png",
+  "eSakshya": "esakshya.png",
+  "Academic Bank of Credits": "abc.png",
+  "National Career Service": "ncs.png",
+  "Skill India Digital": "skill_india.png",
+  "e-District Services": "e_district.png",
+  "Income Certificate": "income_cert.png",
+  "Domicile Status": "domicile.png",
+  "Mera Ration": "mera_ration.png",
+  "FPS Locator": "fps_locator.png",
+  "PM-KISAN": "pm_kisan.png",
+  "e-NAM Agriculture": "enam.png",
+  "Soil Health Card": "soil_health.png",
+  "EPFO Provident Fund": "epfo.png",
+  "Atal Pension Yojana": "atal_pension.png",
+  "Jeevan Pramaan": "jeevan_pramaan.png",
+  "CPGRAMS Grievance": "cpgrams.png",
+  "NCH Helpline": "nch_helpline.png",
+  "RTI Online": "rti_online.png",
+  "India Post Tracking": "india_post.png",
+  "Electricity Bill": "electricity_bill.png",
+  "Water Bill": "water_bill.png",
+  "LPG Cylinder Booking": "lpg_cylinder.png",
+};
+
 
 export default function ServicesClassifier({ onSelectService }) {
   const [activeCategory, setActiveCategory] = useState("Utility & Bill Payments");
@@ -82,9 +121,29 @@ export default function ServicesClassifier({ onSelectService }) {
             onClick={() => onSelectService?.(service)}
             className="flex flex-col items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-lg bg-slate-50 text-xs font-bold text-[#0b57a4]">
-              {service.name.slice(0, 2).toUpperCase()}
-            </div>
+           {(() => {
+  const file = ICON_MAP[service.name];
+  if (!file) {
+    return (
+      <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-lg bg-slate-50 text-xs font-bold text-[#0b57a4]">
+        {service.name.slice(0, 2).toUpperCase()}
+      </div>
+    );
+  }
+  const src = new URL(`./assets/service_icons/${file}`, import.meta.url).href;
+  return (
+    <img
+      src={src}
+      alt={service.name}
+      className="mb-3 h-14 w-14 rounded-lg object-contain bg-white p-1"
+      onError={(e) => {
+        e.currentTarget.style.display = "none";
+        e.currentTarget.nextElementSibling?.classList.remove("hidden");
+      }}
+    />
+  );
+})()}
+
             <div className="mb-3 line-clamp-2 text-xs font-semibold text-slate-800">
               {service.name}
             </div>

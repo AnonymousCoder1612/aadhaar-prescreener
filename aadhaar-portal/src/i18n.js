@@ -94,8 +94,7 @@ export const UI_TEXT = {
 
     addressSubtitle:
       "In-portal AI audit — official link unlocks only after a verified PASS.",
-    feeBadge: "₹75 fee*",
-    daysBadge: "Up to 30 days",
+    
     noDigitsBadge: "No digits stored",
 
     howUpdateTitle: "How would you like to update your address?",
@@ -289,8 +288,7 @@ export const UI_TEXT = {
 
     addressSubtitle:
       "पोर्टल एआई जाँच — आधिकारिक लिंक केवल पास होने के बाद ही खुलेगा।",
-    feeBadge: "₹75 शुल्क*",
-    daysBadge: "30 दिन तक",
+    
     noDigitsBadge: "कोई अंक सहेजा नहीं जाता",
 
     howUpdateTitle: "आप अपना पता कैसे अपडेट करना चाहेंगे?",
@@ -483,8 +481,7 @@ export const UI_TEXT = {
 
     addressSubtitle:
       "పోర్టల్ AI తనిఖీ — పాస్ అయిన తర్వాతే అధికారిక లింక్ తెరుచుకుంటుంది.",
-    feeBadge: "₹75 రుసుము*",
-    daysBadge: "30 రోజుల వరకు",
+
     noDigitsBadge: "నంబర్లు సేవ్ చేయబడవు",
 
     howUpdateTitle: "మీరు మీ చిరునామాను ఎలా అప్‌డేట్ చేయాలనుకుంటున్నారు?",

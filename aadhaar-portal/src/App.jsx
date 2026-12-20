@@ -4,7 +4,6 @@ import UpdateAddressHeader from "./UpdateAddressHeader";
 import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
 import PortalChatbot from "./PortalChatbot";
 
-
 import React, { useState } from "react";
 import {
   ShieldCheck,
@@ -68,7 +67,10 @@ import {
 import { UI_TEXT } from "./i18n";
 import SchemesView from "./SchemesView";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  "http://127.0.0.1:8000";
 
 const SERVICE_ICONS = {
   aadhaar: { icon: Fingerprint, bg: "bg-indigo-100 text-indigo-700" },
@@ -167,56 +169,10 @@ function ScoreRing({ score, passed }) {
 }
 
 export default function App() {
-  const [lang, setLang] = useState("en");
-  const [activeView, setActiveView] = useState("services");
-  const [step, setStep] = useState(1);
-  const [selectedService, setSelectedService] = useState(null);
-  const [report, setReport] = useState(null);
-
-  const handleSelectService = (service) => {
-    setSelectedService(service);
-    if (service?.route === "/services/aadhaar/update-address" || service?.id === "aadhaar") {
-      setActiveView("update-address");
-      if (typeof setStep === "function") setStep(1);
-    }
-  };
-
-  return (
-
-    <div className="relative w-24 h-24 shrink-0">
-      <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
-        <circle cx="48" cy="48" r={radius} stroke="#e2e8f0" strokeWidth="8" fill="none" />
-        <circle
-          cx="48"
-          cy="48"
-          r={radius}
-          stroke={passed ? "#059669" : "#e11d48"}
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          fill="none"
-          className="transition-all duration-700 ease-out"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={`text-xl font-extrabold leading-none ${passed ? "text-emerald-700" : "text-rose-700"}`}>
-          {score}
-        </span>
-        <span className="text-[10px] font-medium text-slate-500 mt-0.5">/ 100</span>
-      </div>
-    </div>
-  );
-
-
-export default function App() {
-  const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
-const [activeView, setActiveView] = useState("services"); // or reuse your existing tab state
-const [selectedService, setSelectedService] = useState(null);
-
   const [view, setView] = useState("home");
   const [lang, setLang] = useState("en");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedService, setSelectedService] = useState(null);
 
   // Address mode selector ("choice" -> 4-step wizard)
   const [addressMode, setAddressMode] = useState("choice");
@@ -233,6 +189,7 @@ const [selectedService, setSelectedService] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
+  const report = result;
   const t = UI_TEXT[lang] || UI_TEXT.en;
 
   const updateOptions = [
@@ -264,6 +221,14 @@ const [selectedService, setSelectedService] = useState(null);
     setFormPreview(null);
     setResult(null);
     setError(null);
+  };
+
+  const handleSelectService = (service) => {
+    setSelectedService(service);
+    if (service?.route === "/services/aadhaar/update-address" || service?.id === "aadhaar") {
+      setView("address");
+      setStep(1);
+    }
   };
 
   const handleVerifyTenth = async () => {
@@ -305,13 +270,6 @@ const [selectedService, setSelectedService] = useState(null);
       setLoading(false);
     }
   };
-const handleSelectService = (service) => {
-  setSelectedService(service);
-  if (service?.route === "/services/aadhaar/update-address" || service?.id === "aadhaar") {
-    setActiveView("update-address");
-    if (typeof setStep === "function") setStep(1);
-  }
-};
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f6fb] text-slate-900">
@@ -538,6 +496,11 @@ const handleSelectService = (service) => {
             </section>
           </div>
         )}
+      </main>
+    </div>
+  );
+}
+
 
         {/* VIEW 2: SCHEMES */}
         {view === "schemes" && <SchemesView onBackHome={() => setView("home")} lang={lang} />}

@@ -7,7 +7,8 @@ from typing import Any
 from google import genai
 from google.genai import types
 
-MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
 OFFICIAL_MYAADHAAR_URL = "https://myaadhaar.uidai.gov.in/"
 
 NINE_POINT_RULES = [

@@ -1,7 +1,9 @@
+
 import ServicesClassifier from "./ServicesClassifier";
 import UpdateAddressHeader from "./UpdateAddressHeader";
 import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
 import PortalChatbot from "./PortalChatbot";
+
 
 import React, { useState } from "react";
 import {
@@ -136,6 +138,7 @@ function ScoreRing({ score, passed }) {
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (score / 100) * circumference;
+
   return (
     <div className="relative w-24 h-24 shrink-0">
       <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
@@ -163,7 +166,40 @@ function ScoreRing({ score, passed }) {
   );
 }
 
+
+
+  return (
+    <div className="relative w-24 h-24 shrink-0">
+      <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+        <circle cx="48" cy="48" r={radius} stroke="#e2e8f0" strokeWidth="8" fill="none" />
+        <circle
+          cx="48"
+          cy="48"
+          r={radius}
+          stroke={passed ? "#059669" : "#e11d48"}
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          fill="none"
+          className="transition-all duration-700 ease-out"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className={`text-xl font-extrabold leading-none ${passed ? "text-emerald-700" : "text-rose-700"}`}>
+          {score}
+        </span>
+        <span className="text-[10px] font-medium text-slate-500 mt-0.5">/ 100</span>
+      </div>
+    </div>
+  );
+
+
 export default function App() {
+  const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const [activeView, setActiveView] = useState("services"); // or reuse your existing tab state
+const [selectedService, setSelectedService] = useState(null);
+
   const [view, setView] = useState("home");
   const [lang, setLang] = useState("en");
   const [searchQuery, setSearchQuery] = useState("");
@@ -255,6 +291,13 @@ export default function App() {
       setLoading(false);
     }
   };
+const handleSelectService = (service) => {
+  setSelectedService(service);
+  if (service?.route === "/services/aadhaar/update-address" || service?.id === "aadhaar") {
+    setActiveView("update-address");
+    if (typeof setStep === "function") setStep(1);
+  }
+};
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f6fb] text-slate-900">

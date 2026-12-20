@@ -34,7 +34,7 @@ export const UI_TEXT = {
     how1Title: "1. Master Name Anchor",
     how1Desc:
       "Upload your 10th class certificate so AI extracts the exact printed name, spacing, and word order.",
-    how2Title: "2. 9-Point UIDAI Audit",
+    how2Title: "2. UIDAI Audit",
     how2Desc:
       "Your application form is checked for block letters, damage, watermarks, cross-sign alignment, stamps, checkboxes, and validity.",
     how3Title: "3. Gated Official Handoff",

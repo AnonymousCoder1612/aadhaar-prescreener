@@ -1,20 +1,22 @@
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from verifier import (
-    extract_tenth_certificate,
-    extract_application_form,
-    evaluate_full_submission,
-)
+
+import verifier
 
 app = FastAPI(title="Aadhaar Certificate Pre-Screener API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=[
+        "http://localhost:5173",
+        "https://aadhaar-prescreener-7kmf.vercel.app",
+    ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
 
 
 @app.get("/")
@@ -24,33 +26,44 @@ def health():
 
 @app.post("/verify-10th")
 async def verify_tenth(file: UploadFile = File(...)):
-    if file.content_type not in ["image/jpeg", "image/png", "image/webp"]:
-        raise HTTPException(status_code=400, detail="Only JPEG, PNG, or WebP images are supported.")
+    if file.content_type not in ALLOWED_MIME_TYPES:
+        raise HTTPException(status_code=400, detail="Unsupported image format. Use JPEG, PNG, or WebP.")
+
+    image_bytes = await file.read()
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+
     try:
-        image_bytes = await file.read()
-        data = extract_tenth_certificate(image_bytes, mime_type=file.content_type)
-        if not data.is_tenth_certificate or not data.student_full_name:
-            raise HTTPException(
-                status_code=400,
-                detail="Could not recognize a valid 10th Class Certificate or read the student's full name.",
-            )
-        return {"student_full_name": data.student_full_name}
+        student_name = await verifier.extract_tenth_name(image_bytes, file.content_type)
+        return {"student_full_name": student_name}
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"10th certificate verification failed: {exc}")
 
 
 @app.post("/verify-application")
 async def verify_application(
     tenth_name: str = Form(...),
+    poa_document: str = Form(default=""),
     file: UploadFile = File(...),
 ):
-    if file.content_type not in ["image/jpeg", "image/png", "image/webp"]:
-        raise HTTPException(status_code=400, detail="Only JPEG, PNG, or WebP images are supported.")
+    if file.content_type not in ALLOWED_MIME_TYPES:
+        raise HTTPException(status_code=400, detail="Unsupported image format. Use JPEG, PNG, or WebP.")
+
+    image_bytes = await file.read()
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+
     try:
-        image_bytes = await file.read()
-        form_data = extract_application_form(image_bytes, mime_type=file.content_type)
-        return evaluate_full_submission(tenth_name=tenth_name, form=form_data)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        report = await verifier.audit_application_form(
+            image_bytes=image_bytes,
+            mime_type=file.content_type,
+            tenth_name=tenth_name.strip(),
+            poa_document=poa_document.strip(),
+        )
+        return report
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Application verification failed: {exc}")

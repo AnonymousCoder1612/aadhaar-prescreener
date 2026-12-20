@@ -166,9 +166,23 @@ function ScoreRing({ score, passed }) {
   );
 }
 
+export default function App() {
+  const [lang, setLang] = useState("en");
+  const [activeView, setActiveView] = useState("services");
+  const [step, setStep] = useState(1);
+  const [selectedService, setSelectedService] = useState(null);
+  const [report, setReport] = useState(null);
 
+  const handleSelectService = (service) => {
+    setSelectedService(service);
+    if (service?.route === "/services/aadhaar/update-address" || service?.id === "aadhaar") {
+      setActiveView("update-address");
+      if (typeof setStep === "function") setStep(1);
+    }
+  };
 
   return (
+
     <div className="relative w-24 h-24 shrink-0">
       <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
         <circle cx="48" cy="48" r={radius} stroke="#e2e8f0" strokeWidth="8" fill="none" />

@@ -263,14 +263,20 @@ export default function App() {
       setLoading(false);
     }
   };
+const rawServices = getClassifiedServices?.() || [];
+const serviceList = Array.isArray(rawServices)
+  ? rawServices
+  : Object.values(rawServices).flat();
+
 const serviceGroups = Object.entries(
-  getClassifiedServices().reduce((acc, service) => {
-    const cat = service.category || "Other Services";
+  serviceList.reduce((acc, service) => {
+    const cat = service?.category || "Other Services";
     if (!acc[cat]) acc[cat] = [];
     acc[cat].push(service);
     return acc;
   }, {})
 ).map(([title, items]) => ({ title, items }));
+
 
 const handleServiceClick = (item) => {
   const isAadhaar =

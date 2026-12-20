@@ -495,73 +495,13 @@ export default function App() {
         {view === "schemes" && <SchemesView onBackHome={() => setView("home")} lang={lang} />}
 
         {/* VIEW 3: SERVICES */}
-        {view === "services" && (
-          <section className="max-w-7xl mx-auto px-4 py-10 animate-reveal">
-            <button onClick={() => setView("home")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 mb-3">
-              <ArrowLeft className="w-3.5 h-3.5" /> {t.backHome}
-            </button>
-            <div className="mb-8">
-  <ServicesClassifier
-    lang={lang}
-    onSelectService={(svc) => {
-      if (svc?.route === "/services/aadhaar/update-address" || svc?.id === "aadhaar") {
-        resetWizard();
-        setView("address");
-      }
-    }}
-  />
-</div>
+        
+{view === "services" && (
+  <section className="max-w-6xl mx-auto px-4 py-10 space-y-8">
+    <ServicesClassifier lang={lang} />
+  </section>
+)}
 
-            <div className="space-y-6">
-              {SERVICE_CATEGORIES.map((cat) => {
-                const catLabel = t.categoryNames?.[cat.id] || cat.name;
-                return (
-                  <div key={cat.id} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-                    <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-                      <h2 className="font-bold text-base text-slate-900">{catLabel}</h2>
-                      <span className="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">
-                        {t.servicesCount(cat.services.length)}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                      {cat.services.map((svc) => {
-                        const entry = SERVICE_ICONS[svc.id] || { icon: ShieldCheck, bg: "bg-slate-100 text-slate-600" };
-                        const IconComp = entry.icon;
-                        const svcName = t.serviceNames?.[svc.id] || svc.name;
-                        return (
-                          <div
-                            key={svc.id}
-                            onClick={() => svc.active && setView("myaadhaar")}
-                            className={`rounded-xl p-3.5 border flex items-center gap-3 ${
-                              svc.active
-                                ? "civic-card bg-indigo-50/70 border-indigo-500 ring-2 ring-indigo-500/15 shadow-sm cursor-pointer hover:shadow-md"
-                                : "bg-slate-50/60 border-slate-200/80 opacity-85 cursor-not-allowed"
-                            }`}
-                          >
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${entry.bg}`}>
-                              <IconComp className="w-5 h-5" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1">
-                                <h3 className="font-semibold text-xs text-slate-900 truncate">{svcName}</h3>
-                                {svc.active && (
-                                  <span className="text-[9px] font-bold bg-emerald-600 text-white px-1.5 py-0.5 rounded-full shrink-0">
-                                    {t.liveBadge}
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-[11px] text-slate-500 truncate mt-0.5">{svc.dept}</p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
 
         {/* VIEW 4: myAadhaar HUB */}
         {view === "myaadhaar" && (

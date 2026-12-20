@@ -15,7 +15,7 @@ export const SERVICE_CATEGORIES = [
   "Public Grievance",
 ];
 
-// All 17 Utility & Bill Payments services (Aadhaar is strictly scoped to this section)
+// Exact 17 Utility & Bill Payments services (Aadhaar strictly scoped here)
 export const UTILITY_SERVICES = [
   { id: "aadhaar", name: "Aadhaar", category: "Utility & Bill Payments", aadhaarOnly: true, route: "/services/aadhaar/update-address" },
   { id: "digipin", name: "DIGIPIN", category: "Utility & Bill Payments" },
@@ -36,7 +36,6 @@ export const UTILITY_SERVICES = [
   { id: "upcl", name: "Uttarakhand Power Corporation Limited", category: "Utility & Bill Payments" },
 ];
 
-// Capped to 3 items per non-utility category
 export const OTHER_SERVICES = [
   { id: "irctc", name: "IRCTC", category: "Travel" },
   { id: "delhi-tourism", name: "Delhi Tourism", category: "Travel" },

@@ -1,4 +1,3 @@
-
 import ServicesClassifier from "./ServicesClassifier";
 import UpdateAddressHeader from "./UpdateAddressHeader";
 import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
@@ -139,7 +138,8 @@ const SERVICE_ICONS = {
 function ScoreRing({ score, passed }) {
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
+  const safeScore = Math.min(100, Math.max(0, Number(score) || 0));
+  const offset = circumference - (safeScore / 100) * circumference;
 
   return (
     <div className="relative w-24 h-24 shrink-0">
@@ -160,7 +160,7 @@ function ScoreRing({ score, passed }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className={`text-xl font-extrabold leading-none ${passed ? "text-emerald-700" : "text-rose-700"}`}>
-          {score}
+          {safeScore}
         </span>
         <span className="text-[10px] font-medium text-slate-500 mt-0.5">/ 100</span>
       </div>
@@ -172,7 +172,6 @@ export default function App() {
   const [view, setView] = useState("home");
   const [lang, setLang] = useState("en");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedService, setSelectedService] = useState(null);
 
   // Address mode selector ("choice" -> 4-step wizard)
   const [addressMode, setAddressMode] = useState("choice");
@@ -189,7 +188,6 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  const report = result;
   const t = UI_TEXT[lang] || UI_TEXT.en;
 
   const updateOptions = [
@@ -221,14 +219,6 @@ export default function App() {
     setFormPreview(null);
     setResult(null);
     setError(null);
-  };
-
-  const handleSelectService = (service) => {
-    setSelectedService(service);
-    if (service?.route === "/services/aadhaar/update-address" || service?.id === "aadhaar") {
-      setView("address");
-      setStep(1);
-    }
   };
 
   const handleVerifyTenth = async () => {
@@ -496,10 +486,6 @@ export default function App() {
             </section>
           </div>
         )}
-      </main>
-    </div>
-  );
-}
 
 
         {/* VIEW 2: SCHEMES */}

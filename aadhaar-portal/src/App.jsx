@@ -498,9 +498,17 @@ export default function App() {
               <ArrowLeft className="w-3.5 h-3.5" /> {t.backHome}
             </button>
             <div className="mb-8">
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">{t.onlineServices}</h1>
-              <p className="text-sm text-slate-500 mt-1">{t.servicesSubtitle}</p>
-            </div>
+  <ServicesClassifier
+    lang={lang}
+    onSelectService={(svc) => {
+      if (svc?.route === "/services/aadhaar/update-address" || svc?.id === "aadhaar") {
+        resetWizard();
+        setView("address");
+      }
+    }}
+  />
+</div>
+
             <div className="space-y-6">
               {SERVICE_CATEGORIES.map((cat) => {
                 const catLabel = t.categoryNames?.[cat.id] || cat.name;
@@ -648,6 +656,14 @@ export default function App() {
         )}
 
         {/* VIEW 6: UPDATE ADDRESS */}
+        <UpdateAddressHeader
+  title={t.updateAddress}
+  subtitle={t.addressSubtitle}
+  backLabel={t.backUpdateServices}
+  onBack={() => setView("update_services")}
+  badges={[t.feeBadge, t.daysBadge, t.noDigitsBadge]}
+/>
+
         {view === "address" && (
           <section className="max-w-6xl mx-auto px-4 py-10 animate-reveal">
             <button onClick={() => setView("update_services")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 mb-3">
@@ -982,6 +998,7 @@ export default function App() {
                               </div>
                             ))}
                           </div>
+                          <WhatsappUpdatesCard result={result} />
 
                           <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
                             {result.status === "PASS" && result.official_url && (
@@ -1037,6 +1054,8 @@ export default function App() {
           </section>
         )}
       </main>
+      <PortalChatbot lang={lang} currentView={view} step={step} />
+
 
       <footer className="bg-slate-950 text-slate-400 text-xs py-6 px-4 text-center mt-auto border-t border-slate-800">
         {t.footerText}

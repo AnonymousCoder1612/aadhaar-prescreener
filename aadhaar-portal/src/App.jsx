@@ -1,6 +1,7 @@
 import heroBg from "./assets/hero.png";
 
-import ServicesClassifier from "./ServicesClassifier";
+import { getClassifiedServices } from "./servicesData.js";
+
 import UpdateAddressHeader from "./UpdateAddressHeader";
 import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
 import PortalChatbot from "./PortalChatbot";
@@ -262,6 +263,34 @@ export default function App() {
       setLoading(false);
     }
   };
+const serviceGroups = Object.entries(
+  getClassifiedServices().reduce((acc, service) => {
+    const cat = service.category || "Other Services";
+    if (!acc[cat]) acc[cat] = [];
+    acc[cat].push(service);
+    return acc;
+  }, {})
+).map(([title, items]) => ({ title, items }));
+
+const handleServiceClick = (item) => {
+  const isAadhaar =
+    item.id === "aadhaar" ||
+    /aadhaar/i.test(item.name || item.title || "");
+
+  if (isAadhaar) {
+    setView("update"); // Change "update" to whatever view name mounts your Audit / Update Address panel
+    requestAnimationFrame(() => {
+      document
+        .getElementById("update-address")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return;
+  }
+
+  if (item.url) {
+    window.open(item.url, "_blank", "noopener,noreferrer");
+  }
+};
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f6fb] text-slate-900">
@@ -498,9 +527,53 @@ export default function App() {
         
 {view === "services" && (
   <section className="max-w-6xl mx-auto px-4 py-10 space-y-8">
-    <ServicesClassifier lang={lang} />
+    <div className="flex items-center justify-between">
+      <h2 className="text-xl font-bold text-slate-900">All Citizen Services</h2>
+      <button
+        type="button"
+        onClick={() => setView("update")} // match your Update Services view name
+        className="text-sm font-medium text-[#0b57a4] hover:underline"
+      >
+        ← Back to Update Services
+      </button>
+    </div>
+
+    <div className="space-y-6">
+      {serviceGroups.map((group) => (
+        <div
+          key={group.title}
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        >
+          <h3 className="mb-3 text-sm font-bold text-slate-800">{group.title}</h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+            {group.items.map((item) => {
+              const label = item.name || item.title;
+              const isAadhaar =
+                item.id === "aadhaar" || /aadhaar/i.test(label || "");
+
+              return (
+                <button
+                  key={item.id || label}
+                  type="button"
+                  onClick={() => handleServiceClick(item)}
+                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-left transition hover:border-[#0b57a4] hover:bg-sky-50/40"
+                >
+                  <span className="text-sm font-semibold text-slate-800 truncate pr-2">
+                    {label}
+                  </span>
+                  <span className="shrink-0 text-xs font-medium text-[#0b57a4]">
+                    {isAadhaar ? "Start Audit →" : "Open"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
   </section>
 )}
+
 
 
         {/* VIEW 4: myAadhaar HUB */}

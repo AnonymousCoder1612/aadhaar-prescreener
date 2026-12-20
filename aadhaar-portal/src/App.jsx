@@ -1,3 +1,5 @@
+import heroBg from "./assets/hero.png";
+
 import ServicesClassifier from "./ServicesClassifier";
 import UpdateAddressHeader from "./UpdateAddressHeader";
 import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
@@ -357,9 +359,10 @@ export default function App() {
         {view === "home" && (
           <div>
             <section
-              className="relative bg-cover bg-center bg-no-repeat text-white pt-20 pb-28 px-4 overflow-hidden"
-              style={{ backgroundImage: "url('/hero-bg.jpg')" }}
-            >
+  className="relative bg-cover bg-center bg-no-repeat text-white pt-20 pb-28 px-4 overflow-hidden"
+  style={{ backgroundImage: `url(${heroBg})` }}
+>
+
               <div className="absolute inset-0 bg-gradient-to-b from-indigo-950/70 via-indigo-950/45 to-slate-950/80" />
               <div className="relative z-10 max-w-4xl mx-auto text-center">
                 <span className="animate-reveal inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase bg-white/10 backdrop-blur-md border border-white/20 text-amber-200 px-3.5 py-1 rounded-full mb-5">

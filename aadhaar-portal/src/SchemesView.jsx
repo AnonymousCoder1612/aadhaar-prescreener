@@ -54,131 +54,126 @@ export default function SchemesView({ onBackHome }) {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  if (selected) {
-    return (
-      <div className="bg-white min-h-screen">
-        <div className="border-b border-slate-200 bg-slate-50">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-            <button
-              onClick={() => {
-                setSelected(null);
-              }}
-              className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 hover:text-emerald-800"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to Schemes
-            </button>
-            <span className="text-xs text-slate-500">myScheme • {selected.level} Scheme</span>
-          </div>
+ if (selected) {
+  return (
+    <div className="bg-white min-h-screen">
+      <div className="border-b border-slate-200 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <button
+            onClick={() => {
+              setSelected(null);
+            }}
+            className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 hover:text-emerald-800"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to Schemes
+          </button>
+          <span className="text-xs text-slate-500">myScheme • {selected.level} Scheme</span>
         </div>
+      </div>
 
-        <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <aside className="hidden lg:block lg:col-span-2">
-            <nav className="sticky top-24 space-y-1 border-r border-slate-200 pr-4">
-              {SECTIONS.filter((sec) => sec.id !== "faq").map((sec) => (
-                <button
-                  key={sec.id}
-                  onClick={() => scrollToSection(sec.id)}
-                  className={`block w-full text-left text-sm py-2 px-3 rounded-lg transition ${
-                    activeSection === sec.id
-                      ? "bg-emerald-50 text-emerald-700 font-semibold border-l-4 border-emerald-600"
-                      : "text-slate-600 hover:bg-slate-50"
-                  }`}
+      <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <aside className="hidden lg:block lg:col-span-2">
+          <nav className="sticky top-24 space-y-1 border-r border-slate-200 pr-4">
+            {SECTIONS.filter((sec) => sec.id !== "faq" && sec.id !== "faqs").map((sec) => (
+              <button
+                key={sec.id}
+                onClick={() => scrollToSection(sec.id)}
+                className={`block w-full text-left text-sm py-2 px-3 rounded-lg transition ${
+                  activeSection === sec.id
+                    ? "bg-emerald-50 text-emerald-700 font-semibold border-l-4 border-emerald-600"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {sec.label}
+              </button>
+            ))}
+          </nav>
+        </aside>
+
+        <article className="lg:col-span-7 space-y-8 pb-12">
+          <div>
+            <p className="text-sm text-slate-500">{selected.stateOrMinistry}</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+              {selected.name}
+            </h1>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {(selected.tags || []).map((tag) => (
+                <span
+                  key={tag}
+                  className="text-xs px-3 py-1 rounded-full border border-emerald-600 text-emerald-700 bg-emerald-50/40"
                 >
-                  {sec.label}
-                </button>
+                  {tag}
+                </span>
               ))}
-            </nav>
-          </aside>
+            </div>
+            <button
+              onClick={() => scrollToSection("eligibility")}
+              className="mt-5 bg-[#1a8a3e] hover:bg-emerald-800 text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm"
+            >
+              Check Eligibility
+            </button>
+          </div>
 
-          <article className="lg:col-span-7 space-y-8">
-            <div>
-              <p className="text-sm text-slate-500">{selected.stateOrMinistry}</p>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-                {selected.name}
-              </h1>
-              <div className="flex flex-wrap gap-2 mt-3">
-                {selected.tags.map((tag) => (
+          <section id="details" className="scroll-mt-24">
+            <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">
+              Details
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-700">{selected.details}</p>
+          </section>
+
+          <section id="benefits" className="scroll-mt-24">
+            <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">
+              Benefits
+            </h2>
+            <ul className="mt-3 list-disc pl-5 space-y-2 text-sm text-slate-700">
+              {(selected.benefits || []).map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="eligibility" className="scroll-mt-24">
+            <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">
+              Eligibility
+            </h2>
+            <ol className="mt-3 list-decimal pl-5 space-y-2 text-sm text-slate-700">
+              {(selected.eligibility || []).map((e, i) => (
+                <li key={i}>{e}</li>
+              ))}
+            </ol>
+          </section>
+        </article>
+
+        <aside className="lg:col-span-3 space-y-5">
+          <div className="sticky top-24 space-y-5">
+            <div className="border border-slate-200 rounded-xl p-4 bg-white">
+              <h3 className="font-semibold text-sm text-slate-900 pb-2 border-b border-slate-100">
+                News and Updates
+              </h3>
+              <p className="text-xs text-slate-500 mt-3">No new news and updates available.</p>
+            </div>
+            <div className="border border-slate-200 rounded-xl p-4 bg-white">
+              <h3 className="font-semibold text-sm text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
+                <Share2 className="w-4 h-4 text-emerald-700" /> Share
+              </h3>
+              <div className="flex gap-2 mt-3 text-xs text-slate-600">
+                {["WA", "FB", "X", "IN"].map((s) => (
                   <span
-                    key={tag}
-                    className="text-xs px-3 py-1 rounded-full border border-emerald-600 text-emerald-700 bg-emerald-50/40"
+                    key={s}
+                    className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-semibold"
                   >
-                    {tag}
+                    {s}
                   </span>
                 ))}
               </div>
-              <button
-                onClick={() => scrollToSection("eligibility")}
-                className="mt-5 bg-[#1a8a3e] hover:bg-emerald-800 text-white text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm"
-              >
-                Check Eligibility
-              </button>
             </div>
-
-            <section id="details" className="scroll-mt-24">
-              <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">Details</h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-700">{selected.details}</p>
-            </section>
-
-            <section id="benefits" className="scroll-mt-24">
-              <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">Benefits</h2>
-              <ul className="mt-3 list-disc pl-5 space-y-2 text-sm text-slate-700">
-                {selected.benefits.map((b, i) => <li key={i}>{b}</li>)}
-              </ul>
-            </section>
-
-            <section id="eligibility" className="scroll-mt-24">
-              <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">Eligibility</h2>
-              <ol className="mt-3 list-decimal pl-5 space-y-2 text-sm text-slate-700">
-                {selected.eligibility.map((e, i) => <li key={i}>{e}</li>)}
-              </ol>
-            </section>
-
-
-            <section id="faqs" className="scroll-mt-24 pb-12">
-              <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">Frequently Asked Questions</h2>
-              <div className="mt-4 divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
-                {selected.faqs.map((faq, i) => (
-                  <div key={i} className="bg-white">
-                    <button
-                      onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                      className="w-full px-4 py-3.5 text-left flex items-center justify-between text-sm font-medium text-slate-800 hover:bg-slate-50"
-                    >
-                      <span>{faq.q}</span>
-                      {openFaq === i ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
-                    </button>
-                    {openFaq === i && (
-                      <div className="px-4 pb-4 text-sm text-slate-600 bg-slate-50/50">{faq.a}</div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          </article>
-
-          <aside className="lg:col-span-3 space-y-5">
-            <div className="sticky top-24 space-y-5">
-              <div className="border border-slate-200 rounded-xl p-4 bg-white">
-                <h3 className="font-semibold text-sm text-slate-900 pb-2 border-b border-slate-100">News and Updates</h3>
-                <p className="text-xs text-slate-500 mt-3">No new news and updates available.</p>
-              </div>
-              <div className="border border-slate-200 rounded-xl p-4 bg-white">
-                <h3 className="font-semibold text-sm text-slate-900 pb-2 border-b border-slate-100 flex items-center gap-2">
-                  <Share2 className="w-4 h-4 text-emerald-700" /> Share
-                </h3>
-                <div className="flex gap-2 mt-3 text-xs text-slate-600">
-                  {["WA", "FB", "X", "IN"].map((s) => (
-                    <span key={s} className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-semibold">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </aside>
-        </div>
+          </div>
+        </aside>
       </div>
-    );
-  }
+    </div>
+  );
+}
+
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">

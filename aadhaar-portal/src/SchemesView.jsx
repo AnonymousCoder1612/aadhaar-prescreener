@@ -132,7 +132,29 @@ export default function SchemesView({ onBackHome }) {
             </ul>
           </section>
 
-          <section id="eligibility" className="scroll-mt-24">
+         
+            <section id="application-process" className="scroll-mt-24">
+  <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">
+    Application Process
+  </h2>
+  <ol className="mt-3 list-decimal pl-5 space-y-2 text-sm text-slate-700">
+    {(selected.applicationProcess || []).map((step, i) => (
+      <li key={i}>{step}</li>
+    ))}
+  </ol>
+</section>
+
+<section id="documents-required" className="scroll-mt-24">
+  <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">
+    Documents Required
+  </h2>
+  <ul className="mt-3 list-disc pl-5 space-y-2 text-sm text-slate-700">
+    {(selected.documentsRequired || []).map((doc, i) => (
+      <li key={i}>{doc}</li>
+    ))}
+  </ul>
+</section>
+
             <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">
               Eligibility
             </h2>

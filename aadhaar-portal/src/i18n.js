@@ -19,7 +19,7 @@ export const UI_TEXT = {
     govSchemes: "Government Schemes",
     schemesCount: (n) => `${n} Schemes`,
     schemesCardDesc: (stateUt, central) =>
-      `Browse ${stateUt} State/UT and ${central} Central schemes with eligibility & FAQs.`,
+      `Browse ${stateUt} State/UT and ${central} Central schemes with eligibility.`,
     browseSchemes: "Browse Schemes",
 
     onlineServices: "Online Services",

@@ -158,10 +158,7 @@ const makeSchemeObj = (id, level, regionName, name, category, tags, summary) => 
     "Bank Account Passbook (Aadhaar-linked)",
     "Passport-size photographs (2 copies)",
   ],
-  faqs: [
-    { q: "How is the benefit disbursed?", a: "Benefits are typically transferred via Direct Benefit Transfer (DBT) to the beneficiary's Aadhaar-linked bank account." },
-    { q: "Can I apply offline?", a: "Yes, applications can be submitted at your nearest CSC, Gram Panchayat, or Municipal Office." },
-  ],
+ 
 });
 
 let idCounter = 1;

@@ -15,7 +15,7 @@ const SECTIONS = [
   { id: "eligibility", label: "Eligibility" },
   { id: "application", label: "Application Process" },
   { id: "documents", label: "Documents Required" },
-  { id: "faqs", label: "Frequently Asked Questions" },
+  
 ];
 
 export default function SchemesView({ onBackHome }) {
@@ -25,7 +25,6 @@ export default function SchemesView({ onBackHome }) {
   const [region, setRegion] = useState("All");
   const [selected, setSelected] = useState(null);
   const [activeSection, setActiveSection] = useState("details");
-  const [openFaq, setOpenFaq] = useState(null);
 
   const regionsList = [
     "Andhra Pradesh",
@@ -63,7 +62,6 @@ export default function SchemesView({ onBackHome }) {
             <button
               onClick={() => {
                 setSelected(null);
-                setOpenFaq(null);
               }}
               className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 hover:text-emerald-800"
             >
@@ -76,7 +74,7 @@ export default function SchemesView({ onBackHome }) {
         <div className="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <aside className="hidden lg:block lg:col-span-2">
             <nav className="sticky top-24 space-y-1 border-r border-slate-200 pr-4">
-              {SECTIONS.map((sec) => (
+              {SECTIONS.filter((sec) => sec.id !== "faq").map((sec) => (
                 <button
                   key={sec.id}
                   onClick={() => scrollToSection(sec.id)}
@@ -135,24 +133,6 @@ export default function SchemesView({ onBackHome }) {
               </ol>
             </section>
 
-            <section id="application" className="scroll-mt-24">
-              <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">Application Process</h2>
-              <div className="mt-3 mb-2">
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-700">
-                  {selected.applicationMode}
-                </span>
-              </div>
-              <div className="mt-3 space-y-2 text-sm text-slate-700">
-                {selected.applicationSteps.map((step, i) => <p key={i}>{step}</p>)}
-              </div>
-            </section>
-
-            <section id="documents" className="scroll-mt-24">
-              <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">Documents Required</h2>
-              <ol className="mt-3 list-decimal pl-5 space-y-2 text-sm text-slate-700">
-                {selected.documents.map((doc, i) => <li key={i}>{doc}</li>)}
-              </ol>
-            </section>
 
             <section id="faqs" className="scroll-mt-24 pb-12">
               <h2 className="text-xl font-bold text-slate-900 pb-2 border-b-2 border-[#1a8a3e] inline-block">Frequently Asked Questions</h2>

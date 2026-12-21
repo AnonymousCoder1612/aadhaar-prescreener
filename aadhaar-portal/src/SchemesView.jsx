@@ -163,7 +163,7 @@ export default function SchemesView({ onBackHome }) {
                 <li key={i}>{e}</li>
               ))}
             </ol>
-          </section>
+         
         </article>
 
         <aside className="lg:col-span-3 space-y-5">

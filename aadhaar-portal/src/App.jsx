@@ -308,56 +308,53 @@ export default function App() {
     }
   };
 
-  // Flatten SERVICE_CATEGORIES (supports either [{ items: [...] }] or object map)
-const categoryNames = Array.isArray(SERVICE_CATEGORIES) ? SERVICE_CATEGORIES : [];
-const allClassified = getClassifiedServices?.("All") || [];
-const classifiedArray = Array.isArray(allClassified)
-  ? allClassified
-  : Object.values(allClassified).flat();
+  const categoryNames = Array.isArray(SERVICE_CATEGORIES) ? SERVICE_CATEGORIES : [];
+  const allClassified = getClassifiedServices?.("All") || [];
+  const classifiedArray = Array.isArray(allClassified)
+    ? allClassified
+    : Object.values(allClassified).flat();
 
-const utilityArray = Array.isArray(UTILITY_SERVICES)
-  ? UTILITY_SERVICES
-  : Object.values(UTILITY_SERVICES || {}).flat();
+  const utilityArray = Array.isArray(UTILITY_SERVICES)
+    ? UTILITY_SERVICES
+    : Object.values(UTILITY_SERVICES || {}).flat();
 
-const seen = new Set();
-const mergedServices = [];
+  const seen = new Set();
+  const mergedServices = [];
 
-for (const service of [...classifiedArray, ...utilityArray]) {
-  if (!service || typeof service !== "object") continue;
-  const id = String(service.id || "").trim();
-  if (EXCLUDED_UTILITY_IDS.has(id)) continue;
+  for (const service of [...classifiedArray, ...utilityArray]) {
+    if (!service || typeof service !== "object") continue;
+    const id = String(service.id || "").trim();
+    if (EXCLUDED_UTILITY_IDS.has(id)) continue;
 
-  const label = String(
-    service.name ||
-      service.title ||
-      service.label ||
-      service.serviceName ||
-      service.portalName ||
-      ""
-  ).trim();
-  if (!label) continue;
+    const label = String(
+      service.name ||
+        service.title ||
+        service.label ||
+        service.serviceName ||
+        service.portalName ||
+        ""
+    ).trim();
+    if (!label) continue;
 
-  const key = id || `${service.category || ""}::${label.toLowerCase()}`;
-  if (seen.has(key)) continue;
-  seen.add(key);
+    const key = id || `${service.category || ""}::${label.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
 
-  mergedServices.push({ ...service, _label: label });
-}
-
-const serviceGroups = (() => {
-  const buckets = { travel: [], utility: [], grievance: [], other: [] };
-  for (const service of mergedServices) {
-    buckets[classifyService(service)].push(service);
+    mergedServices.push({ ...service, _label: label });
   }
-  return CLASSIFIED_ORDER.map(({ key, title }) => ({
-    title,
-    items: buckets[key],
-  })).filter((g) => g.items.length > 0);
-})();
 
-  
+  const serviceGroups = (() => {
+    const buckets = { travel: [], utility: [], grievance: [], other: [] };
+    for (const service of mergedServices) {
+      buckets[classifyService(service)].push(service);
+    }
+    return CLASSIFIED_ORDER.map(({ key, title }) => ({
+      title,
+      items: buckets[key],
+    })).filter((g) => g.items.length > 0);
+  })();
 
-    const handleServiceClick = (item) => {
+  const handleServiceClick = (item) => {
     const label = item._label || item.name || item.title || "";
     const isAadhaar = item.id === "aadhaar" || /aadhaar/i.test(label);
 
@@ -372,7 +369,6 @@ const serviceGroups = (() => {
       window.open(item.url, "_blank", "noopener,noreferrer");
     }
   };
-
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f6fb] text-slate-900">
@@ -607,17 +603,24 @@ const serviceGroups = (() => {
         {/* VIEW 2: SCHEMES */}
         {view === "schemes" && <SchemesView onBackHome={() => setView("home")} lang={lang} />}
 
-        {/* VIEW 3: SERVICES */}
+        {/* VIEW 3: SERVICES (Image 2) */}
         {view === "services" && (
           <section className="max-w-6xl mx-auto px-4 py-10 space-y-8">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">All Citizen Services</h2>
+              <div>
+                <h2 className="text-xl font-bold text-slate-900">All Citizen Services</h2>
+                {categoryNames.length > 0 && (
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {categoryNames.length} categories available
+                  </p>
+                )}
+              </div>
               <button
                 type="button"
-                onClick={() => setView("update_services")}
+                onClick={() => setView("home")}
                 className="text-sm font-medium text-[#0b57a4] hover:underline"
               >
-                ← Back to Update Services
+                ← {t.backHome}
               </button>
             </div>
 
@@ -658,7 +661,7 @@ const serviceGroups = (() => {
                               </span>
                             </div>
                             <span className="shrink-0 text-xs font-medium text-[#0b57a4]">
-                              {isAadhaar ? "Start Audit →" : "Open"}
+                              {isAadhaar ? "Open Hub →" : "Open"}
                             </span>
                           </button>
                         );
@@ -671,7 +674,7 @@ const serviceGroups = (() => {
           </section>
         )}
 
-        {/* VIEW 4: myAadhaar HUB */}
+        {/* VIEW 4: myAadhaar HUB (Image 1) */}
         {view === "myaadhaar" && (
           <section className="max-w-5xl mx-auto px-4 py-10 animate-reveal">
             <button onClick={() => setView("services")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 mb-4">
@@ -766,14 +769,14 @@ const serviceGroups = (() => {
           </section>
         )}
 
-        {/* VIEW 6: UPDATE ADDRESS */}
+        {/* VIEW 6: UPDATE ADDRESS (Image 3) */}
         {view === "address" && (
           <section id="update-address" className="max-w-6xl mx-auto px-4 py-10 animate-reveal space-y-6">
             <UpdateAddressHeader
               title={t.updateAddress}
               subtitle={t.addressSubtitle}
-              backLabel={t.backUpdateServices}
-              onBack={() => setView("update_services")}
+              backLabel={t.backMyAadhaar}
+              onBack={() => setView("myaadhaar")}
               badge={t.noDigitsBadge}
             />
 

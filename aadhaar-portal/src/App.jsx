@@ -5,7 +5,6 @@ import {
   getClassifiedServices,
 } from "./servicesData.js";
 
-import { getClassifiedServices } from "./servicesData.js";
 
 import UpdateAddressHeader from "./UpdateAddressHeader";
 import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
@@ -55,8 +54,6 @@ import {
   Baby,
   Gavel,
   Mail,
-  Clock,
-  IndianRupee,
   ChevronRight,
   Check,
   ArrowLeft,
@@ -66,11 +63,7 @@ import {
   ShieldAlert,
   RotateCcw,
 } from "lucide-react";
-import {
-  SCHEME_COUNTS,
-  SERVICE_CATEGORIES,
-  AADHAAR_MAIN_OPTIONS,
-} from "./data";
+import { SCHEME_COUNTS, AADHAAR_MAIN_OPTIONS } from "./data";
 import { UI_TEXT } from "./i18n";
 import SchemesView from "./SchemesView";
 
@@ -705,10 +698,10 @@ const handleServiceClick = (item) => {
               </div>
               <div className="flex flex-wrap gap-2 text-xs">
                 <span className="inline-flex items-center gap-1 bg-white border border-slate-200 px-3 py-1.5 rounded-full font-medium text-slate-700 shadow-xs">
-                  <IndianRupee className="w-3.5 h-3.5 text-emerald-700" /> {t.feeBadge}
+                 
                 </span>
                 <span className="inline-flex items-center gap-1 bg-white border border-slate-200 px-3 py-1.5 rounded-full font-medium text-slate-700 shadow-xs">
-                  <Clock className="w-3.5 h-3.5 text-indigo-700" /> {t.daysBadge}
+                  
                 </span>
                 <span className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full font-semibold text-emerald-800">
                   <ShieldCheck className="w-3.5 h-3.5" /> {t.noDigitsBadge}

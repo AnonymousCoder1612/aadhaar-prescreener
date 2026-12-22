@@ -5,8 +5,6 @@ import {
   getClassifiedServices,
 } from "./servicesData.js";
 
-import { getClassifiedServices } from "./servicesData.js";
-
 import UpdateAddressHeader from "./UpdateAddressHeader";
 import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
 import PortalChatbot from "./PortalChatbot";
@@ -55,8 +53,6 @@ import {
   Baby,
   Gavel,
   Mail,
-  Clock,
-  IndianRupee,
   ChevronRight,
   Check,
   ArrowLeft,
@@ -66,14 +62,9 @@ import {
   ShieldAlert,
   RotateCcw,
 } from "lucide-react";
-import {
-  SCHEME_COUNTS,
-  SERVICE_CATEGORIES,
-  AADHAAR_MAIN_OPTIONS,
-} from "./data";
+import { SCHEME_COUNTS, AADHAAR_MAIN_OPTIONS } from "./data";
 import { UI_TEXT } from "./i18n";
 import SchemesView from "./SchemesView";
-
 
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
@@ -142,6 +133,53 @@ const SERVICE_ICONS = {
   pmay: { icon: Home, bg: "bg-orange-100 text-orange-700" },
   cpgrams: { icon: Gavel, bg: "bg-slate-200 text-slate-700" },
   postinfo: { icon: Mail, bg: "bg-red-100 text-red-700" },
+};
+
+const EXCLUDED_UTILITY_IDS = new Set(
+  Array.from({ length: 17 }, (_, i) => `u${i + 1}`)
+);
+
+const CLASSIFIED_ORDER = [
+  { key: "travel", title: "Travel & Transport" },
+  { key: "utility", title: "Utility & Bill Payments" },
+  { key: "grievance", title: "Grievance & Citizen Redressal" },
+  { key: "other", title: "Other Services" },
+];
+
+const classifyService = (service) => {
+  const explicit = String(
+    service?.group || service?.bucket || service?.type || ""
+  ).toLowerCase();
+  if (["travel", "utility", "grievance", "other"].includes(explicit)) {
+    return explicit;
+  }
+
+  const text = `${service?.id || ""} ${service?._label || ""} ${
+    service?.category || ""
+  }`.toLowerCase();
+
+  if (
+    /(irctc|parivahan|vahan|sarathi|passport|rail|metro|flight|transit|challan|travel|transport)/.test(
+      text
+    )
+  ) {
+    return "travel";
+  }
+  if (
+    /(aadhaar|digilocker|pan|utility|bill|electric|power|water|gas|lpg|broadband|telecom|sampark|nagar|phed|rcms|municipal)/.test(
+      text
+    )
+  ) {
+    return "utility";
+  }
+  if (
+    /(grievance|cpgrams|complaint|ombudsman|helpline|rti|redressal|vigilance)/.test(
+      text
+    )
+  ) {
+    return "grievance";
+  }
+  return "other";
 };
 
 function ScoreRing({ score, passed }) {
@@ -269,40 +307,80 @@ export default function App() {
       setLoading(false);
     }
   };
-const rawServices = getClassifiedServices?.() || [];
-const serviceList = Array.isArray(rawServices)
-  ? rawServices
-  : Object.values(rawServices).flat();
 
-const serviceGroups = Object.entries(
-  serviceList.reduce((acc, service) => {
-    const cat = service?.category || "Other Services";
-    if (!acc[cat]) acc[cat] = [];
-    acc[cat].push(service);
-    return acc;
-  }, {})
-).map(([title, items]) => ({ title, items }));
+  // Flatten SERVICE_CATEGORIES (supports either [{ items: [...] }] or flat array)
+  const mainCategoryItems = (SERVICE_CATEGORIES || []).flatMap((entry) => {
+    if (Array.isArray(entry?.items)) {
+      return entry.items.map((item) => ({
+        ...item,
+        category: item.category || entry.title || entry.name || "",
+      }));
+    }
+    return [entry];
+  });
 
+  const rawServices = getClassifiedServices?.() || [];
+  const classifiedList = Array.isArray(rawServices)
+    ? rawServices
+    : Object.values(rawServices).flat();
 
-const handleServiceClick = (item) => {
-  const isAadhaar =
-    item.id === "aadhaar" ||
-    /aadhaar/i.test(item.name || item.title || "");
+  // Merge main services with classified list, drop blank entries and u1..u17 duplicates
+  const seen = new Set();
+  const mergedServices = [];
+  for (const service of [...mainCategoryItems, ...classifiedList]) {
+    if (!service || typeof service !== "object") continue;
+    const id = String(service.id || "").trim();
+    if (EXCLUDED_UTILITY_IDS.has(id)) continue;
 
-  if (isAadhaar) {
-    setView("update"); // Change "update" to whatever view name mounts your Audit / Update Address panel
-    requestAnimationFrame(() => {
-      document
-        .getElementById("update-address")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    return;
+    const label = String(
+      service.name ||
+        service.title ||
+        service.label ||
+        service.serviceName ||
+        service.portalName ||
+        ""
+    ).trim();
+    if (!label) continue;
+
+    const dedupeKey = id || label.toLowerCase();
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+
+    mergedServices.push({ ...service, _label: label });
   }
 
-  if (item.url) {
-    window.open(item.url, "_blank", "noopener,noreferrer");
-  }
-};
+  const serviceGroups = (() => {
+    const buckets = { travel: [], utility: [], grievance: [], other: [] };
+
+    for (const service of mergedServices) {
+      buckets[classifyService(service)].push(service);
+    }
+
+    return CLASSIFIED_ORDER.map(({ key, title }) => ({
+      title,
+      items: buckets[key],
+    })).filter((g) => g.items.length > 0);
+  })();
+
+  const handleServiceClick = (item) => {
+    const label = item._label || item.name || item.title || "";
+    const isAadhaar = item.id === "aadhaar" || /aadhaar/i.test(label);
+
+    if (isAadhaar) {
+      resetWizard();
+      setView("address");
+      requestAnimationFrame(() => {
+        document
+          .getElementById("update-address")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return;
+    }
+
+    if (item.url) {
+      window.open(item.url, "_blank", "noopener,noreferrer");
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f6fb] text-slate-900">
@@ -339,8 +417,11 @@ const handleServiceClick = (item) => {
             <div className="h-7 w-px bg-white/15 hidden sm:block" />
             <div className="leading-none">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-[15px] tracking-tight text-white">
-                  {t.brandTitle}
+                <span
+                  className="text-[16px] font-medium tracking-wide text-white"
+                  style={{ fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif' }}
+                >
+                  {t.brandTitle || "PrajāDvāra"}
                 </span>
                 <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-widest text-amber-300 bg-amber-400/10 border border-amber-300/25 px-1.5 py-0.5 rounded">
                   IN
@@ -399,11 +480,11 @@ const handleServiceClick = (item) => {
         {/* VIEW 1: LANDING */}
         {view === "home" && (
           <div>
-          <section
-  className="relative bg-cover bg-center bg-no-repeat text-white pt-20 pb-28 px-4 overflow-hidden"
-  style={{ backgroundImage: `url("${heroBg}")` }}
->
-  <div className="absolute inset-0 bg-gradient-to-b from-indigo-950/75 via-slate-950/55 to-slate-950/85" />
+            <section
+              className="relative bg-cover bg-center bg-no-repeat text-white pt-20 pb-28 px-4 overflow-hidden"
+              style={{ backgroundImage: `url("${heroBg}")` }}
+            >
+              <div className="absolute inset-0 bg-gradient-to-b from-indigo-950/75 via-slate-950/55 to-slate-950/85" />
 
               <div className="relative z-10 max-w-4xl mx-auto text-center">
                 <span className="animate-reveal inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase bg-white/10 backdrop-blur-md border border-white/20 text-amber-200 px-3.5 py-1 rounded-full mb-5">
@@ -531,62 +612,66 @@ const handleServiceClick = (item) => {
           </div>
         )}
 
-
         {/* VIEW 2: SCHEMES */}
         {view === "schemes" && <SchemesView onBackHome={() => setView("home")} lang={lang} />}
 
         {/* VIEW 3: SERVICES */}
-        
-{view === "services" && (
-  <section className="max-w-6xl mx-auto px-4 py-10 space-y-8">
-    <div className="flex items-center justify-between">
-      <h2 className="text-xl font-bold text-slate-900">All Citizen Services</h2>
-      <button
-        type="button"
-        onClick={() => setView("update")} // match your Update Services view name
-        className="text-sm font-medium text-[#0b57a4] hover:underline"
-      >
-        ← Back to Update Services
-      </button>
-    </div>
+        {view === "services" && (
+          <section className="max-w-6xl mx-auto px-4 py-10 space-y-8">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-slate-900">All Citizen Services</h2>
+              <button
+                type="button"
+                onClick={() => setView("update_services")}
+                className="text-sm font-medium text-[#0b57a4] hover:underline"
+              >
+                ← Back to Update Services
+              </button>
+            </div>
 
-    <div className="space-y-6">
-      {serviceGroups.map((group) => (
-        <div
-          key={group.title}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-        >
-          <h3 className="mb-3 text-sm font-bold text-slate-800">{group.title}</h3>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-            {group.items.map((item) => {
-              const label = item.name || item.title;
-              const isAadhaar =
-                item.id === "aadhaar" || /aadhaar/i.test(label || "");
-
-              return (
-                <button
-                  key={item.id || label}
-                  type="button"
-                  onClick={() => handleServiceClick(item)}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-left transition hover:border-[#0b57a4] hover:bg-sky-50/40"
+            <div className="space-y-6">
+              {serviceGroups.map((group) => (
+                <div
+                  key={group.title}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
                 >
-                  <span className="text-sm font-semibold text-slate-800 truncate pr-2">
-                    {label}
-                  </span>
-                  <span className="shrink-0 text-xs font-medium text-[#0b57a4]">
-                    {isAadhaar ? "Start Audit →" : "Open"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  </section>
-)}
+                  <h3 className="mb-3 text-sm font-bold text-slate-800">{group.title}</h3>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+                    {group.items.map((item, idx) => {
+                      const label = item._label || item.name || item.title || "";
+                      const isAadhaar = item.id === "aadhaar" || /aadhaar/i.test(label);
+                      const meta = SERVICE_ICONS[item.id];
+                      const Icon = meta?.icon;
 
-
+                      return (
+                        <button
+                          key={item.id || `${group.title}-${label}-${idx}`}
+                          type="button"
+                          onClick={() => handleServiceClick(item)}
+                          className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-left transition hover:border-[#0b57a4] hover:bg-sky-50/40"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                            {Icon && (
+                              <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${meta.bg}`}>
+                                <Icon className="w-4 h-4" />
+                              </span>
+                            )}
+                            <span className="text-sm font-semibold text-slate-800 truncate">
+                              {label}
+                            </span>
+                          </div>
+                          <span className="shrink-0 text-xs font-medium text-[#0b57a4]">
+                            {isAadhaar ? "Start Audit →" : "Open"}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* VIEW 4: myAadhaar HUB */}
         {view === "myaadhaar" && (
@@ -684,37 +769,15 @@ const handleServiceClick = (item) => {
         )}
 
         {/* VIEW 6: UPDATE ADDRESS */}
-        <UpdateAddressHeader
-  title={t.updateAddress}
-  subtitle={t.addressSubtitle}
-  backLabel={t.backUpdateServices}
-  onBack={() => setView("update_services")}
-  badges={[t.feeBadge, t.daysBadge, t.noDigitsBadge]}
-/>
-
         {view === "address" && (
-          <section className="max-w-6xl mx-auto px-4 py-10 animate-reveal">
-            <button onClick={() => setView("update_services")} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900 mb-3">
-              <ArrowLeft className="w-3.5 h-3.5" /> {t.backUpdateServices}
-            </button>
-
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-              <div>
-                <h1 className="text-3xl font-extrabold text-slate-900">{t.updateAddress}</h1>
-                <p className="text-sm text-slate-500 mt-1">{t.addressSubtitle}</p>
-              </div>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 bg-white border border-slate-200 px-3 py-1.5 rounded-full font-medium text-slate-700 shadow-xs">
-                  <IndianRupee className="w-3.5 h-3.5 text-emerald-700" /> {t.feeBadge}
-                </span>
-                <span className="inline-flex items-center gap-1 bg-white border border-slate-200 px-3 py-1.5 rounded-full font-medium text-slate-700 shadow-xs">
-                  <Clock className="w-3.5 h-3.5 text-indigo-700" /> {t.daysBadge}
-                </span>
-                <span className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full font-semibold text-emerald-800">
-                  <ShieldCheck className="w-3.5 h-3.5" /> {t.noDigitsBadge}
-                </span>
-              </div>
-            </div>
+          <section id="update-address" className="max-w-6xl mx-auto px-4 py-10 animate-reveal space-y-6">
+            <UpdateAddressHeader
+              title={t.updateAddress}
+              subtitle={t.addressSubtitle}
+              backLabel={t.backUpdateServices}
+              onBack={() => setView("update_services")}
+              badge={t.noDigitsBadge}
+            />
 
             {addressMode === "choice" ? (
               <div className="space-y-5">
@@ -1083,7 +1146,6 @@ const handleServiceClick = (item) => {
         )}
       </main>
       <PortalChatbot lang={lang} currentView={view} step={step} />
-
 
       <footer className="bg-slate-950 text-slate-400 text-xs py-6 px-4 text-center mt-auto border-t border-slate-800">
         {t.footerText}

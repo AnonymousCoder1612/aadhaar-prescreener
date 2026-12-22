@@ -309,68 +309,53 @@ export default function App() {
   };
 
   // Flatten SERVICE_CATEGORIES (supports either [{ items: [...] }] or object map)
-  const rawCategories = SERVICE_CATEGORIES || [];
-  const categoryEntries = Array.isArray(rawCategories)
-    ? rawCategories
-    : Object.entries(rawCategories).map(([key, val]) =>
-        Array.isArray(val) ? { title: key, items: val } : val
-      );
+const categoryNames = Array.isArray(SERVICE_CATEGORIES) ? SERVICE_CATEGORIES : [];
+const allClassified = getClassifiedServices?.("All") || [];
+const classifiedArray = Array.isArray(allClassified)
+  ? allClassified
+  : Object.values(allClassified).flat();
 
-  const mainCategoryItems = categoryEntries.flatMap((entry) => {
-    if (!entry) return [];
-    if (Array.isArray(entry.items)) {
-      return entry.items.map((item) => ({
-        ...item,
-        category: item?.category || entry.title || entry.name || "",
-      }));
-    }
-    return [entry];
-  });
+const utilityArray = Array.isArray(UTILITY_SERVICES)
+  ? UTILITY_SERVICES
+  : Object.values(UTILITY_SERVICES || {}).flat();
 
-  const rawClassified = getClassifiedServices?.() || [];
-  const classifiedList = Array.isArray(rawClassified)
-    ? rawClassified
-    : Object.values(rawClassified).flat();
+const seen = new Set();
+const mergedServices = [];
 
-  const fallbackUtilities = Array.isArray(UTILITY_SERVICES)
-    ? UTILITY_SERVICES
-    : Object.values(UTILITY_SERVICES || {}).flat();
+for (const service of [...classifiedArray, ...utilityArray]) {
+  if (!service || typeof service !== "object") continue;
+  const id = String(service.id || "").trim();
+  if (EXCLUDED_UTILITY_IDS.has(id)) continue;
 
-  const seen = new Set();
-  const mergedServices = [];
+  const label = String(
+    service.name ||
+      service.title ||
+      service.label ||
+      service.serviceName ||
+      service.portalName ||
+      ""
+  ).trim();
+  if (!label) continue;
 
-  for (const service of [...mainCategoryItems, ...classifiedList, ...fallbackUtilities]) {
-    if (!service || typeof service !== "object") continue;
-    const id = String(service.id || "").trim();
-    if (EXCLUDED_UTILITY_IDS.has(id)) continue;
+  const key = id || `${service.category || ""}::${label.toLowerCase()}`;
+  if (seen.has(key)) continue;
+  seen.add(key);
 
-    const label = String(
-      service.name ||
-        service.title ||
-        service.label ||
-        service.serviceName ||
-        service.portalName ||
-        ""
-    ).trim();
-    if (!label) continue;
+  mergedServices.push({ ...service, _label: label });
+}
 
-    const key = id || `${service.category || ""}::${label.toLowerCase()}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-
-    mergedServices.push({ ...service, _label: label });
+const serviceGroups = (() => {
+  const buckets = { travel: [], utility: [], grievance: [], other: [] };
+  for (const service of mergedServices) {
+    buckets[classifyService(service)].push(service);
   }
+  return CLASSIFIED_ORDER.map(({ key, title }) => ({
+    title,
+    items: buckets[key],
+  })).filter((g) => g.items.length > 0);
+})();
 
-  const serviceGroups = (() => {
-    const buckets = { travel: [], utility: [], grievance: [], other: [] };
-    for (const service of mergedServices) {
-      buckets[classifyService(service)].push(service);
-    }
-    return CLASSIFIED_ORDER.map(({ key, title }) => ({
-      title,
-      items: buckets[key],
-    })).filter((g) => g.items.length > 0);
-  })();
+  
 
   const handleServiceClick = (item) => {
     const label = item._label || item.name || item.title || "";

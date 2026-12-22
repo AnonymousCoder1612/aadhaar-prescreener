@@ -1,9 +1,11 @@
 import heroBg from "./assets/hero.png";
 import {
+  SERVICE_CATEGORIES,
   UTILITY_SERVICES,
-  OTHER_SERVICES,
   getClassifiedServices,
 } from "./servicesData.js";
+
+import { getClassifiedServices } from "./servicesData.js";
 
 import UpdateAddressHeader from "./UpdateAddressHeader";
 import WhatsappUpdatesCard from "./WhatsappUpdatesCard";
@@ -66,6 +68,7 @@ import {
 } from "lucide-react";
 import {
   SCHEME_COUNTS,
+  SERVICE_CATEGORIES,
   AADHAAR_MAIN_OPTIONS,
 } from "./data";
 import { UI_TEXT } from "./i18n";
@@ -266,51 +269,19 @@ export default function App() {
       setLoading(false);
     }
   };
-// Build the services list defensively. A classifier failure or empty result
-// should never leave the Services page blank.
-const flattenServices = (value) => {
-  if (Array.isArray(value)) return value.flat(Infinity).filter(Boolean);
-  if (value && typeof value === "object") {
-    return Object.values(value).flat(Infinity).filter(Boolean);
-  }
-  return [];
-};
+const rawServices = getClassifiedServices?.() || [];
+const serviceList = Array.isArray(rawServices)
+  ? rawServices
+  : Object.values(rawServices).flat();
 
-let classifiedServices = [];
-try {
-  classifiedServices = flattenServices(getClassifiedServices?.());
-} catch (error) {
-  console.error("Unable to classify services; using fallback services.", error);
-}
-
-const fallbackServices = [
-  ...flattenServices(UTILITY_SERVICES),
-  ...flattenServices(OTHER_SERVICES),
-];
-
-const serviceList = classifiedServices.length
-  ? classifiedServices
-  : fallbackServices;
-
-// Group services while ignoring malformed entries.
-const groupedServices = serviceList.reduce((groups, service, index) => {
-  if (!service || typeof service !== "object") return groups;
-
-  const category = service.category || "Other Services";
-  if (!groups[category]) groups[category] = [];
-
-  groups[category].push({
-    ...service,
-    id: service.id || service.slug || `service-${index}`,
-  });
-
-  return groups;
-}, {});
-
-const serviceGroups = Object.entries(groupedServices).map(([title, items]) => ({
-  title,
-  items,
-}));
+const serviceGroups = Object.entries(
+  serviceList.reduce((acc, service) => {
+    const cat = service?.category || "Other Services";
+    if (!acc[cat]) acc[cat] = [];
+    acc[cat].push(service);
+    return acc;
+  }, {})
+).map(([title, items]) => ({ title, items }));
 
 
 const handleServiceClick = (item) => {
@@ -319,8 +290,7 @@ const handleServiceClick = (item) => {
     /aadhaar/i.test(item.name || item.title || "");
 
   if (isAadhaar) {
-    resetWizard();
-    setView("address");
+    setView("update"); // Change "update" to whatever view name mounts your Audit / Update Address panel
     requestAnimationFrame(() => {
       document
         .getElementById("update-address")
@@ -573,7 +543,7 @@ const handleServiceClick = (item) => {
       <h2 className="text-xl font-bold text-slate-900">All Citizen Services</h2>
       <button
         type="button"
-        onClick={() => setView("myaadhaar")}
+        onClick={() => setView("update")} // match your Update Services view name
         className="text-sm font-medium text-[#0b57a4] hover:underline"
       >
         ← Back to Update Services
@@ -714,15 +684,13 @@ const handleServiceClick = (item) => {
         )}
 
         {/* VIEW 6: UPDATE ADDRESS */}
-        {view === "address" && (
-          <UpdateAddressHeader
-            title={t.updateAddress}
-            subtitle={t.addressSubtitle}
-            backLabel={t.backUpdateServices}
-            onBack={() => setView("update_services")}
-            badges={[t.feeBadge, t.daysBadge, t.noDigitsBadge]}
-          />
-        )}
+        <UpdateAddressHeader
+  title={t.updateAddress}
+  subtitle={t.addressSubtitle}
+  backLabel={t.backUpdateServices}
+  onBack={() => setView("update_services")}
+  badges={[t.feeBadge, t.daysBadge, t.noDigitsBadge]}
+/>
 
         {view === "address" && (
           <section className="max-w-6xl mx-auto px-4 py-10 animate-reveal">

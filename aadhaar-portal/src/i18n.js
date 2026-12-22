@@ -2,7 +2,7 @@ export const UI_TEXT = {
   en: {
     topDisclaimer:
       "Independent prototype. Not affiliated with UIDAI or the Government of India.",
-    brandTitle: "National Citizen Portal",
+    brandTitle: "PrajāDvāra",
     brandSubtitle: "AI Document Pre-Screening Hub",
     aiReady: "AI Engine Ready",
     navHome: "Home",

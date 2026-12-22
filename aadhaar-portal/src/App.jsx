@@ -308,26 +308,38 @@ export default function App() {
     }
   };
 
-  // Flatten SERVICE_CATEGORIES (supports either [{ items: [...] }] or flat array)
-  const mainCategoryItems = (SERVICE_CATEGORIES || []).flatMap((entry) => {
-    if (Array.isArray(entry?.items)) {
+  // Flatten SERVICE_CATEGORIES (supports either [{ items: [...] }] or object map)
+  const rawCategories = SERVICE_CATEGORIES || [];
+  const categoryEntries = Array.isArray(rawCategories)
+    ? rawCategories
+    : Object.entries(rawCategories).map(([key, val]) =>
+        Array.isArray(val) ? { title: key, items: val } : val
+      );
+
+  const mainCategoryItems = categoryEntries.flatMap((entry) => {
+    if (!entry) return [];
+    if (Array.isArray(entry.items)) {
       return entry.items.map((item) => ({
         ...item,
-        category: item.category || entry.title || entry.name || "",
+        category: item?.category || entry.title || entry.name || "",
       }));
     }
     return [entry];
   });
 
-  const rawServices = getClassifiedServices?.() || [];
-  const classifiedList = Array.isArray(rawServices)
-    ? rawServices
-    : Object.values(rawServices).flat();
+  const rawClassified = getClassifiedServices?.() || [];
+  const classifiedList = Array.isArray(rawClassified)
+    ? rawClassified
+    : Object.values(rawClassified).flat();
 
-  // Merge main services with classified list, drop blank entries and u1..u17 duplicates
+  const fallbackUtilities = Array.isArray(UTILITY_SERVICES)
+    ? UTILITY_SERVICES
+    : Object.values(UTILITY_SERVICES || {}).flat();
+
   const seen = new Set();
   const mergedServices = [];
-  for (const service of [...mainCategoryItems, ...classifiedList]) {
+
+  for (const service of [...mainCategoryItems, ...classifiedList, ...fallbackUtilities]) {
     if (!service || typeof service !== "object") continue;
     const id = String(service.id || "").trim();
     if (EXCLUDED_UTILITY_IDS.has(id)) continue;
@@ -342,20 +354,18 @@ export default function App() {
     ).trim();
     if (!label) continue;
 
-    const dedupeKey = id || label.toLowerCase();
-    if (seen.has(dedupeKey)) continue;
-    seen.add(dedupeKey);
+    const key = id || `${service.category || ""}::${label.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
 
     mergedServices.push({ ...service, _label: label });
   }
 
   const serviceGroups = (() => {
     const buckets = { travel: [], utility: [], grievance: [], other: [] };
-
     for (const service of mergedServices) {
       buckets[classifyService(service)].push(service);
     }
-
     return CLASSIFIED_ORDER.map(({ key, title }) => ({
       title,
       items: buckets[key],
@@ -629,47 +639,53 @@ export default function App() {
               </button>
             </div>
 
-            <div className="space-y-6">
-              {serviceGroups.map((group) => (
-                <div
-                  key={group.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <h3 className="mb-3 text-sm font-bold text-slate-800">{group.title}</h3>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-                    {group.items.map((item, idx) => {
-                      const label = item._label || item.name || item.title || "";
-                      const isAadhaar = item.id === "aadhaar" || /aadhaar/i.test(label);
-                      const meta = SERVICE_ICONS[item.id];
-                      const Icon = meta?.icon;
+            {serviceGroups.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+                No services matched after filtering. Check SERVICE_CATEGORIES exports in src/servicesData.js.
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {serviceGroups.map((group) => (
+                  <div
+                    key={group.title}
+                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  >
+                    <h3 className="mb-3 text-sm font-bold text-slate-800">{group.title}</h3>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+                      {group.items.map((item, idx) => {
+                        const label = item._label || item.name || item.title || "";
+                        const isAadhaar = item.id === "aadhaar" || /aadhaar/i.test(label);
+                        const meta = SERVICE_ICONS[item.id];
+                        const Icon = meta?.icon;
 
-                      return (
-                        <button
-                          key={item.id || `${group.title}-${label}-${idx}`}
-                          type="button"
-                          onClick={() => handleServiceClick(item)}
-                          className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-left transition hover:border-[#0b57a4] hover:bg-sky-50/40"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                            {Icon && (
-                              <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${meta.bg}`}>
-                                <Icon className="w-4 h-4" />
+                        return (
+                          <button
+                            key={item.id || `${group.title}-${label}-${idx}`}
+                            type="button"
+                            onClick={() => handleServiceClick(item)}
+                            className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-left transition hover:border-[#0b57a4] hover:bg-sky-50/40"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                              {Icon && (
+                                <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${meta.bg}`}>
+                                  <Icon className="w-4 h-4" />
+                                </span>
+                              )}
+                              <span className="text-sm font-semibold text-slate-800 truncate">
+                                {label}
                               </span>
-                            )}
-                            <span className="text-sm font-semibold text-slate-800 truncate">
-                              {label}
+                            </div>
+                            <span className="shrink-0 text-xs font-medium text-[#0b57a4]">
+                              {isAadhaar ? "Start Audit →" : "Open"}
                             </span>
-                          </div>
-                          <span className="shrink-0 text-xs font-medium text-[#0b57a4]">
-                            {isAadhaar ? "Start Audit →" : "Open"}
-                          </span>
-                        </button>
-                      );
-                    })}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 

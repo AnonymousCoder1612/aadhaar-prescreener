@@ -267,21 +267,84 @@ export default function App() {
     : Object.values(rawServices).flat();
 
   const mergedServices =
-    serviceList.length > 0 ? serviceList : [...SERVICE_CATEGORIES, ...UTILITY_SERVICES];
+    serviceList.length > 0
+      ? serviceList
+      : [...(SERVICE_CATEGORIES || []), ...(UTILITY_SERVICES || [])];
 
-  const serviceGroups = Object.entries(
-    mergedServices.reduce((acc, service) => {
-      const cat = service?.category || "Other Services";
-      if (!acc[cat]) acc[cat] = [];
-      acc[cat].push(service);
-      return acc;
-    }, {})
-  ).map(([title, items]) => ({ title, items }));
+  const CLASSIFIED_ORDER = [
+    { key: "travel", title: "Travel & Transport" },
+    { key: "utility", title: "Utility & Bill Payments" },
+    { key: "grievance", title: "Grievance & Citizen Redressal" },
+    { key: "other", title: "Other Services" },
+  ];
+
+  const classifyService = (service) => {
+    const explicit = String(
+      service?.group || service?.bucket || service?.type || ""
+    ).toLowerCase();
+    if (["travel", "utility", "grievance", "other"].includes(explicit)) {
+      return explicit;
+    }
+
+    const text = `${service?.id || ""} ${
+      service?.name ||
+      service?.title ||
+      service?.label ||
+      service?.serviceName ||
+      service?.portalName ||
+      ""
+    } ${service?.category || ""}`.toLowerCase();
+
+    if (
+      /(irctc|parivahan|vahan|sarathi|passport|rail|metro|flight|transit|challan|travel|transport)/.test(
+        text
+      )
+    ) {
+      return "travel";
+    }
+    if (
+      /(aadhaar|digilocker|pan|utility|bill|electric|power|water|gas|lpg|broadband|telecom|sampark|nagar|phed|rcms|municipal)/.test(
+        text
+      )
+    ) {
+      return "utility";
+    }
+    if (
+      /(grievance|cpgrams|complaint|ombudsman|helpline|rti|redressal|vigilance)/.test(
+        text
+      )
+    ) {
+      return "grievance";
+    }
+    return "other";
+  };
+
+  const serviceGroups = (() => {
+    const buckets = { travel: [], utility: [], grievance: [], other: [] };
+
+    for (const service of mergedServices) {
+      if (!service || typeof service !== "object") continue;
+      const label = String(
+        service.name ||
+          service.title ||
+          service.label ||
+          service.serviceName ||
+          service.portalName ||
+          ""
+      ).trim();
+      if (!label) continue;
+      buckets[classifyService(service)].push({ ...service, _label: label });
+    }
+
+    return CLASSIFIED_ORDER.map(({ key, title }) => ({
+      title,
+      items: buckets[key],
+    })).filter((g) => g.items.length > 0);
+  })();
 
   const handleServiceClick = (item) => {
-    const isAadhaar =
-      item.id === "aadhaar" ||
-      /aadhaar/i.test(item.name || item.title || "");
+    const label = item._label || item.name || item.title || "";
+    const isAadhaar = item.id === "aadhaar" || /aadhaar/i.test(label);
 
     if (isAadhaar) {
       resetWizard();
@@ -335,7 +398,7 @@ export default function App() {
             <div className="leading-none">
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold text-[15px] tracking-tight text-white">
-                  {t.brandTitle}
+                  {t.brandTitle || "PrajāDvāra"}
                 </span>
                 <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-widest text-amber-300 bg-amber-400/10 border border-amber-300/25 px-1.5 py-0.5 rounded">
                   IN
@@ -551,16 +614,15 @@ export default function App() {
                 >
                   <h3 className="mb-3 text-sm font-bold text-slate-800">{group.title}</h3>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-                    {group.items.map((item) => {
-                      const label = item.name || item.title;
-                      const isAadhaar =
-                        item.id === "aadhaar" || /aadhaar/i.test(label || "");
+                    {group.items.map((item, idx) => {
+                      const label = item._label || item.name || item.title || "";
+                      const isAadhaar = item.id === "aadhaar" || /aadhaar/i.test(label);
                       const meta = SERVICE_ICONS[item.id];
                       const Icon = meta?.icon;
 
                       return (
                         <button
-                          key={item.id || label}
+                          key={item.id || `${group.title}-${label}-${idx}`}
                           type="button"
                           onClick={() => handleServiceClick(item)}
                           className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-left transition hover:border-[#0b57a4] hover:bg-sky-50/40"

@@ -357,18 +357,14 @@ const serviceGroups = (() => {
 
   
 
-  const handleServiceClick = (item) => {
+    const handleServiceClick = (item) => {
     const label = item._label || item.name || item.title || "";
     const isAadhaar = item.id === "aadhaar" || /aadhaar/i.test(label);
 
     if (isAadhaar) {
       resetWizard();
-      setView("address");
-      requestAnimationFrame(() => {
-        document
-          .getElementById("update-address")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
+      setView("myaadhaar");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -376,6 +372,7 @@ const serviceGroups = (() => {
       window.open(item.url, "_blank", "noopener,noreferrer");
     }
   };
+
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f4f6fb] text-slate-900">

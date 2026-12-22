@@ -397,9 +397,10 @@ export default function App() {
             <div className="h-7 w-px bg-white/15 hidden sm:block" />
             <div className="leading-none">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-[15px] tracking-tight text-white">
-                  {t.brandTitle || "PrajāDvāra"}
-                </span>
+                <span className="font-semibold text-[16px] tracking-normal text-white">
+  {t.brandTitle || "PrajāDvāra"}
+</span>
+
                 <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-widest text-amber-300 bg-amber-400/10 border border-amber-300/25 px-1.5 py-0.5 rounded">
                   IN
                 </span>

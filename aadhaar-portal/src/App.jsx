@@ -135,6 +135,53 @@ const SERVICE_ICONS = {
   postinfo: { icon: Mail, bg: "bg-red-100 text-red-700" },
 };
 
+const EXCLUDED_UTILITY_IDS = new Set(
+  Array.from({ length: 17 }, (_, i) => `u${i + 1}`)
+);
+
+const CLASSIFIED_ORDER = [
+  { key: "travel", title: "Travel & Transport" },
+  { key: "utility", title: "Utility & Bill Payments" },
+  { key: "grievance", title: "Grievance & Citizen Redressal" },
+  { key: "other", title: "Other Services" },
+];
+
+const classifyService = (service) => {
+  const explicit = String(
+    service?.group || service?.bucket || service?.type || ""
+  ).toLowerCase();
+  if (["travel", "utility", "grievance", "other"].includes(explicit)) {
+    return explicit;
+  }
+
+  const text = `${service?.id || ""} ${service?._label || ""} ${
+    service?.category || ""
+  }`.toLowerCase();
+
+  if (
+    /(irctc|parivahan|vahan|sarathi|passport|rail|metro|flight|transit|challan|travel|transport)/.test(
+      text
+    )
+  ) {
+    return "travel";
+  }
+  if (
+    /(aadhaar|digilocker|pan|utility|bill|electric|power|water|gas|lpg|broadband|telecom|sampark|nagar|phed|rcms|municipal)/.test(
+      text
+    )
+  ) {
+    return "utility";
+  }
+  if (
+    /(grievance|cpgrams|complaint|ombudsman|helpline|rti|redressal|vigilance)/.test(
+      text
+    )
+  ) {
+    return "grievance";
+  }
+  return "other";
+};
+
 function ScoreRing({ score, passed }) {
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
@@ -261,79 +308,52 @@ export default function App() {
     }
   };
 
+  // Flatten SERVICE_CATEGORIES (supports either [{ items: [...] }] or flat array)
+  const mainCategoryItems = (SERVICE_CATEGORIES || []).flatMap((entry) => {
+    if (Array.isArray(entry?.items)) {
+      return entry.items.map((item) => ({
+        ...item,
+        category: item.category || entry.title || entry.name || "",
+      }));
+    }
+    return [entry];
+  });
+
   const rawServices = getClassifiedServices?.() || [];
-  const serviceList = Array.isArray(rawServices)
+  const classifiedList = Array.isArray(rawServices)
     ? rawServices
     : Object.values(rawServices).flat();
 
-  const mergedServices =
-    serviceList.length > 0
-      ? serviceList
-      : [...(SERVICE_CATEGORIES || []), ...(UTILITY_SERVICES || [])];
+  // Merge main services with classified list, drop blank entries and u1..u17 duplicates
+  const seen = new Set();
+  const mergedServices = [];
+  for (const service of [...mainCategoryItems, ...classifiedList]) {
+    if (!service || typeof service !== "object") continue;
+    const id = String(service.id || "").trim();
+    if (EXCLUDED_UTILITY_IDS.has(id)) continue;
 
-  const CLASSIFIED_ORDER = [
-    { key: "travel", title: "Travel & Transport" },
-    { key: "utility", title: "Utility & Bill Payments" },
-    { key: "grievance", title: "Grievance & Citizen Redressal" },
-    { key: "other", title: "Other Services" },
-  ];
+    const label = String(
+      service.name ||
+        service.title ||
+        service.label ||
+        service.serviceName ||
+        service.portalName ||
+        ""
+    ).trim();
+    if (!label) continue;
 
-  const classifyService = (service) => {
-    const explicit = String(
-      service?.group || service?.bucket || service?.type || ""
-    ).toLowerCase();
-    if (["travel", "utility", "grievance", "other"].includes(explicit)) {
-      return explicit;
-    }
+    const dedupeKey = id || label.toLowerCase();
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
 
-    const text = `${service?.id || ""} ${
-      service?.name ||
-      service?.title ||
-      service?.label ||
-      service?.serviceName ||
-      service?.portalName ||
-      ""
-    } ${service?.category || ""}`.toLowerCase();
-
-    if (
-      /(irctc|parivahan|vahan|sarathi|passport|rail|metro|flight|transit|challan|travel|transport)/.test(
-        text
-      )
-    ) {
-      return "travel";
-    }
-    if (
-      /(aadhaar|digilocker|pan|utility|bill|electric|power|water|gas|lpg|broadband|telecom|sampark|nagar|phed|rcms|municipal)/.test(
-        text
-      )
-    ) {
-      return "utility";
-    }
-    if (
-      /(grievance|cpgrams|complaint|ombudsman|helpline|rti|redressal|vigilance)/.test(
-        text
-      )
-    ) {
-      return "grievance";
-    }
-    return "other";
-  };
+    mergedServices.push({ ...service, _label: label });
+  }
 
   const serviceGroups = (() => {
     const buckets = { travel: [], utility: [], grievance: [], other: [] };
 
     for (const service of mergedServices) {
-      if (!service || typeof service !== "object") continue;
-      const label = String(
-        service.name ||
-          service.title ||
-          service.label ||
-          service.serviceName ||
-          service.portalName ||
-          ""
-      ).trim();
-      if (!label) continue;
-      buckets[classifyService(service)].push({ ...service, _label: label });
+      buckets[classifyService(service)].push(service);
     }
 
     return CLASSIFIED_ORDER.map(({ key, title }) => ({
@@ -397,10 +417,12 @@ export default function App() {
             <div className="h-7 w-px bg-white/15 hidden sm:block" />
             <div className="leading-none">
               <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-[16px] tracking-normal text-white">
-  {t.brandTitle || "PrajāDvāra"}
-</span>
-
+                <span
+                  className="text-[16px] font-medium tracking-wide text-white"
+                  style={{ fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif' }}
+                >
+                  {t.brandTitle || "PrajāDvāra"}
+                </span>
                 <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-widest text-amber-300 bg-amber-400/10 border border-amber-300/25 px-1.5 py-0.5 rounded">
                   IN
                 </span>
